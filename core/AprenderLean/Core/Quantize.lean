@@ -95,6 +95,5 @@ theorem clampInt_idempotent {lo hi x : Int} (h : lo ≤ hi) :
   have ⟨hlo, hhi⟩ := clampInt_bounds (x := x) h
   unfold clampInt
   split <;> try omega
-  split <;> omega
 
 end AprenderLean.Core

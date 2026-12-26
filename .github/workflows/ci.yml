@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify script self-test & lint
+        run: |
+          bash -n scripts/verify.sh
+          bash scripts/verify.sh --self-test
+      - name: Verify AprenderLeanCore (zero-Mathlib)
+        run: bash scripts/verify.sh --core-only
+      - name: Fetch Mathlib cache
+        working-directory: math
+        run: |
+          lake update
+          lake exe cache get
+      - name: Verify AprenderLeanMath (Mathlib + selective cslib)
+        run: bash scripts/verify.sh --math-only

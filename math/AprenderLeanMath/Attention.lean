@@ -27,6 +27,11 @@ def alibiBias (m : ℝ) (i j : ℤ) : ℝ :=
 theorem sqrt_headDim_pos {d : ℕ} (hd : 0 < d) : 0 < Real.sqrt (d : ℝ) :=
   Real.sqrt_pos.mpr (Nat.cast_pos.mpr hd)
 
+/-- Scaled dot-product score is symmetric in query and key (`q · k / √d = k · q / √d`). -/
+theorem scaledScore_comm {d : ℕ} (q k : RVec d) : scaledScore q k = scaledScore k q := by
+  unfold scaledScore
+  rw [RVec.dot_comm]
+
 theorem attentionWeights_pos {n : ℕ} (scores : RVec (n + 1)) (i : Fin (n + 1)) :
     0 < attentionWeights scores i :=
   softmax_pos scores i

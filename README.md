@@ -1,33 +1,104 @@
 # aprender-lean
 
-Reusable, kernel-checked Lean 4 (`v4.38.0-rc2`) library for ML, numerical, and
-systems verification across the sovereign AI stack.
+![aprender-lean architecture](docs/hero.svg)
+
+[![CI](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/version-v0.1.0-blue)](.pmat/project.toml)
+[![Lean](https://img.shields.io/badge/Lean-v4.38.0--rc2-blue)](core/lean-toolchain)
+[![Theorems](https://img.shields.io/badge/theorems-61%20kernel--checked-brightgreen)](scripts/verify.sh)
+[![Coverage](https://img.shields.io/badge/axiom%20%26%20macro%20coverage-100%25-brightgreen)](scripts/verify.sh)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+Reusable, kernel-checked Lean 4 (`v4.38.0-rc2`) proof library for machine learning, numerical kernels, and systems verification across the Sovereign AI Stack.
+
+Every numeric claim, module name, theorem count, toolchain pin, and local link in this README and in [docs/hero.svg](docs/hero.svg) is mechanically verified against the live repository by [scripts/verify_readme.sh](scripts/verify_readme.sh).
 
 ## Architecture
 
-Two independent Lake sub-packages in one repository:
+Two independent Lake sub-packages in one repository with distinct top-level module prefixes (`AprenderLeanCore` and `AprenderLeanMath`) so downstream projects can depend on `core/` alone without Mathlib or import both without `LEAN_PATH` shadowing:
 
-- **`core/` (`AprenderLean.Core`)**: Zero external dependencies (pure Lean 4).
-  Builds in <2s for systems repositories without downloading Mathlib.
-  - `Shape`: tensor shapes, `numElements`, `ceilDiv` tiling, head-dim / GQA divisibility, broadcast rules
-  - `Quantize`: `Q4_0`, `Q4_K`, `Q6_K`, `FP8` block/super-block layouts, padded capacity, byte sizes, integer clamp bounds
-  - `Indexing`: 2D/3D flat-index bijections, injectivity, slice bounds
-  - `Tactics`: zero-Mathlib tactic macros (`apl_ceil_div`, `apl_index_omega`, `apl_bounds`)
-- **`math/` (`AprenderLean.Math`)**: Requires `core/` + pinned Mathlib 4.38 + selective `leanprover/cslib`.
-  - `RVec`: finite real vectors, reductions (`sum`, `dot`, `normSq`), and Math tactic macros (`apl_clamp`, `apl_ratio`, `apl_weighted_bounds`, `apl_rvec_sum`)
-  - `Softmax`: `softmax`, `logSoftmax`, partition of unity, positivity, `(0, 1]` bounds, shift & max-subtraction invariance, monotonicity
-  - `Attention`: scaled dot-product scores, `1/√d` positivity, ALiBi bias bounds/symmetry/decay
-  - `Norm`: `RMSNorm` & `LayerNorm` denominator positivity (`ε > 0`), centering, scale homogeneity
-  - `Rounding`: real clamping, nearest-integer rounding error `≤ 1/2`, uniform affine quantization error `≤ s/2`
-  - `CslibBridge`: selective `Cslib.*` automata & FLTS adapters (never umbrella `import Cslib`)
+| Package | Path | Prefix | External Dependencies | Modules | Theorems | Tactic Macros |
+|---|---|---|---|---:|---:|---:|
+| `«aprender-lean-core»` | [core/](core/lakefile.lean) | `AprenderLeanCore` | None (pure Lean 4) | 4 | 25 | 3 |
+| `«aprender-lean-math»` | [math/](math/lakefile.lean) | `AprenderLeanMath` | `core/`, Mathlib 4.38, selective `cslib` | 7 | 36 | 4 |
+| **Total** | | | **Pinned Lean `v4.38.0-rc2`** | **11** | **61** | **7** |
 
-## Verification
+## Verified Module Inventory
 
-```bash
-bash scripts/verify.sh --self-test
-bash scripts/verify.sh
+### `core/` (`AprenderLean.Core` — zero Mathlib, builds in <2s)
+
+| Module | Theorems | Scope |
+|---|---:|---|
+| [AprenderLeanCore/Shape.lean](core/AprenderLeanCore/Shape.lean) | 12 | Tensor shapes, `numElements`, `ceilDiv` tiling, head-dim & GQA divisibility, broadcast compatibility |
+| [AprenderLeanCore/Quantize.lean](core/AprenderLeanCore/Quantize.lean) | 7 | `Q4_0`, `Q4_K`, `Q6_K`, `FP8` block/super-block layouts, padded capacity, byte sizes, `clampInt` |
+| [AprenderLeanCore/Indexing.lean](core/AprenderLeanCore/Indexing.lean) | 6 | 2D/3D flat-index bijections, `div`/`mod` recovery, injectivity, slice bounds |
+| [AprenderLeanCore/Tactics.lean](core/AprenderLeanCore/Tactics.lean) | 0 | Zero-Mathlib tactic macros (`apl_ceil_div`, `apl_index_omega`, `apl_bounds`) + kernel-checked `example` smoke tests |
+
+### `math/` (`AprenderLean.Math` — Mathlib 4.38 + selective `cslib`)
+
+| Module | Theorems | Scope |
+|---|---:|---|
+| [AprenderLeanMath/RVec.lean](math/AprenderLeanMath/RVec.lean) | 7 | Finite real vectors (`RVec n`), `sum`, `dot`, `normSq` non-negativity and identities |
+| [AprenderLeanMath/Tactics.lean](math/AprenderLeanMath/Tactics.lean) | 0 | Math tactic macros (`apl_clamp`, `apl_ratio`, `apl_weighted_bounds`, `apl_rvec_sum`) + kernel-checked `example` smoke tests |
+| [AprenderLeanMath/Softmax.lean](math/AprenderLeanMath/Softmax.lean) | 8 | `softmax`, `logSoftmax`, partition of unity, positivity, `(0, 1]` bounds, shift & max-subtraction invariance, monotonicity |
+| [AprenderLeanMath/Attention.lean](math/AprenderLeanMath/Attention.lean) | 8 | Scaled dot-product scores, `1/√d` positivity, attention weights, ALiBi bias bounds/symmetry/decay |
+| [AprenderLeanMath/Norm.lean](math/AprenderLeanMath/Norm.lean) | 6 | `RMSNorm` & `LayerNorm` denominator positivity (`ε > 0`), centering, zero-mean, scale homogeneity |
+| [AprenderLeanMath/Rounding.lean](math/AprenderLeanMath/Rounding.lean) | 6 | `clampReal` bounds & idempotence, nearest-integer rounding error `≤ 1/2`, uniform affine quantization error `≤ s/2` |
+| [AprenderLeanMath/CslibBridge.lean](math/AprenderLeanMath/CslibBridge.lean) | 1 | Selective `Cslib.Automata.DA` loop-state bridge (`DeterministicLoop`, `run_zero`) — never umbrella `import Cslib` |
+
+## Install
+
+### Depend on `core/` only (zero Mathlib)
+
+```toml
+[[require]]
+name = "aprender-lean-core"
+git = "https://github.com/paiml/aprender-lean"
+rev = "main"
+subDir = "core"
 ```
 
-Every theorem is checked with zero warnings, zero `sorry`, pinned standard
-axioms (`propext`, `Classical.choice`, `Quot.sound`), and independent kernel
-replay (`leanexport` + `leanchecker --silent --from-export`).
+```lean
+import AprenderLeanCore
+```
+
+### Depend on `math/` (includes `core/`, Mathlib 4.38, and selective `cslib`)
+
+```toml
+[[require]]
+name = "aprender-lean-math"
+git = "https://github.com/paiml/aprender-lean"
+rev = "main"
+subDir = "math"
+```
+
+```lean
+import AprenderLeanMath
+```
+
+## 4-Layer Sovereign Verification & 100% Coverage
+
+[scripts/verify.sh](scripts/verify.sh) enforces every invariant fail-closed with zero silent fallbacks:
+
+| Gate | Requirement | Enforced By |
+|---|---|---|
+| 1. Build & Escape Scan | Zero warnings in `AprenderLean*`, zero `sorry` / `admit` / `sorryAx`, anti-vacuity | `lake build` + `check_lean_sources` |
+| 2. 100% Coverage & Axiom Pin | 100% of theorems (61/61) audited in [core/Axioms.lean](core/Axioms.lean) & [math/Axioms.lean](math/Axioms.lean) against `[propext, Classical.choice, Quot.sound]`; 100% of tactic macros (7/7) elaborated via `example`; 100% of public `def`s covered by theorems | `check_coverage` + `lake env lean Axioms.lean` |
+| 3. Independent Kernel Replay | Full export and independent typechecker replay | `leanexport` + `leanchecker --silent --from-export` |
+| 4. Provenance & Provable Docs | `con-leche` toolchain check + mechanical README & hero SVG falsification | `con-leche` + [scripts/verify_readme.sh](scripts/verify_readme.sh) |
+
+## Usage
+
+```bash
+make self-test      # Run planted-mutant self-tests for verify.sh and verify_readme.sh
+make verify-core    # Verify AprenderLeanCore (zero-Mathlib, <2s)
+make verify-math    # Verify AprenderLeanMath (Mathlib + selective cslib)
+make verify         # Full 4-layer verification + 100% coverage + provable README
+make verify-readme  # Mechanically falsify every claim in README.md and docs/hero.svg
+make lint           # bash -n, shellcheck -S error, bashrs lint (0 errors, 0 warnings)
+make comply         # Run project compliance checks (TDG grade A+, supply chain, gate effect)
+```
+
+## License
+
+[MIT](LICENSE)

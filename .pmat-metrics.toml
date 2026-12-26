@@ -1,0 +1,16 @@
+# O(1) Quality Gate Metric Thresholds for aprender-lean
+# Pattern: Toyota Way - Jidoka (warnings = errors)
+
+[thresholds]
+lint_max_ms = 30_000
+test_tier1_max_ms = 5_000
+test_tier2_max_ms = 300_000
+coverage_max_ms = 300_000
+
+[staleness]
+max_age_days = 7
+
+[enforcement]
+fail_on_stale_metrics = false
+fail_on_missing_metrics = false
+fail_on_threshold_violation = true

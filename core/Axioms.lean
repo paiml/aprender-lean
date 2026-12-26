@@ -5,30 +5,20 @@ open Lean in
 def aplPinned : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
 open Lean in
+private def aplUsedConstants (ci : ConstantInfo) : Array Name :=
+  let ts := ci.type.getUsedConstants
+  match ci.value? with
+  | some v => ts ++ v.getUsedConstants
+  | none => ts
+
+open Lean in
 private partial def aplWalkAxioms (env : Environment) (c : Name) :
     StateM (NameSet × Array Name) Unit := do
-  let (vis, _) ← get
-  if vis.contains c then return
+  if (← get).1.contains c then return
   modify fun (v, a) => (v.insert c, a)
   match env.find? c with
   | some (.axiomInfo _) => modify fun (v, a) => (v, a.push c)
-  | some (.defnInfo v) =>
-    for d in v.type.getUsedConstants do aplWalkAxioms env d
-    for d in v.value.getUsedConstants do aplWalkAxioms env d
-  | some (.thmInfo v) =>
-    for d in v.type.getUsedConstants do aplWalkAxioms env d
-    for d in v.value.getUsedConstants do aplWalkAxioms env d
-  | some (.opaqueInfo v) =>
-    for d in v.type.getUsedConstants do aplWalkAxioms env d
-    for d in v.value.getUsedConstants do aplWalkAxioms env d
-  | some (.inductInfo v) =>
-    for d in v.type.getUsedConstants do aplWalkAxioms env d
-  | some (.ctorInfo v) =>
-    for d in v.type.getUsedConstants do aplWalkAxioms env d
-  | some (.recInfo v) =>
-    for d in v.type.getUsedConstants do aplWalkAxioms env d
-  | some (.quotInfo v) =>
-    for d in v.type.getUsedConstants do aplWalkAxioms env d
+  | some ci => for d in aplUsedConstants ci do aplWalkAxioms env d
   | none => pure ()
 
 open Lean Elab Command in

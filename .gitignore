@@ -3,3 +3,4 @@
 *.ilean
 *.trace
 *.export
+.pmat/hooks-cache/

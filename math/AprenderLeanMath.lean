@@ -1,4 +1,5 @@
 import AprenderLeanMath.RVec
+import AprenderLeanMath.Tactics
 import AprenderLeanMath.Softmax
 import AprenderLeanMath.Attention
 import AprenderLeanMath.Norm

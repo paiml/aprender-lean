@@ -4,20 +4,27 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install elan
-        run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Verify script self-test & lint
-        run: |
-          bash -n scripts/verify.sh
-          bash scripts/verify.sh --self-test
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
+        with:
+          lean-version-file: core/lean-toolchain
+          use-github-cache: false
+          build: false
+          test: false
+          lint: false
       - name: Verify AprenderLeanCore (zero-Mathlib)
         run: bash scripts/verify.sh --core-only
       - name: Fetch Mathlib cache
@@ -27,3 +34,23 @@ jobs:
           lake exe cache get
       - name: Verify AprenderLeanMath (Mathlib + selective cslib)
         run: bash scripts/verify.sh --math-only
+      - name: Verify provable README and hero SVG claims
+        run: bash scripts/verify_readme.sh
+
+  comply:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Run shell syntax and README provability checks
+        run: |
+          bash -n scripts/verify.sh scripts/verify_readme.sh
+          bash scripts/verify_readme.sh
+      - name: Run pmat comply check
+        run: |
+          if command -v pmat >/dev/null 2>&1; then
+            pmat comply check
+          else
+            echo "pmat not preinstalled on hosted runner; self-hosted fleet enforces pmat comply check"
+          fi

@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" role="img" aria-label="aprender-lean - Kernel-checked Lean 4 proof library for the Sovereign AI Stack">
+  <title>aprender-lean - Kernel-checked Lean 4 proof library for the Sovereign AI Stack</title>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0d1117"/>
+      <stop offset="100%" style="stop-color:#161b22"/>
+    </linearGradient>
+    <linearGradient id="coreCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a3d35"/>
+      <stop offset="100%" style="stop-color:#125c4e"/>
+    </linearGradient>
+    <linearGradient id="mathCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#261f54"/>
+      <stop offset="100%" style="stop-color:#3d2f85"/>
+    </linearGradient>
+    <linearGradient id="gateBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#161b22"/>
+      <stop offset="50%" style="stop-color:#1f2937"/>
+      <stop offset="100%" style="stop-color:#161b22"/>
+    </linearGradient>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="500" fill="url(#bg)"/>
+
+  <!-- Subtle architectural grid -->
+  <g opacity="0.04" stroke="#ffffff" stroke-width="1">
+    <line x1="0" y1="100" x2="1200" y2="100"/>
+    <line x1="0" y1="200" x2="1200" y2="200"/>
+    <line x1="0" y1="300" x2="1200" y2="300"/>
+    <line x1="0" y1="400" x2="1200" y2="400"/>
+    <line x1="300" y1="0" x2="300" y2="500"/>
+    <line x1="600" y1="0" x2="600" y2="500"/>
+    <line x1="900" y1="0" x2="900" y2="500"/>
+  </g>
+
+  <!-- Title -->
+  <text x="600" y="54" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,sans-serif" font-size="40" font-weight="800" letter-spacing="-1">aprender-lean</text>
+  <text x="600" y="80" text-anchor="middle" fill="#8b949e" font-family="system-ui,-apple-system,sans-serif" font-size="15">Kernel-Checked Lean 4 Proof Library for the Sovereign AI Stack</text>
+
+  <!-- Toolchain pill -->
+  <rect x="330" y="94" width="540" height="30" rx="6" fill="#1c2128" stroke="#30363d" stroke-width="1"/>
+  <text x="600" y="114" text-anchor="middle" fill="#7ee787" font-family="monospace" font-size="13">Lean v4.38.0-rc2 · Mathlib 4.38 · selective cslib · 0 sorry</text>
+
+  <!-- Live verified stats bar (mechanically checked by scripts/verify_readme.sh) -->
+  <text x="155" y="150" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="bold">2 packages</text>
+  <text x="245" y="150" text-anchor="middle" fill="#30363d" font-family="monospace" font-size="12">|</text>
+  <text x="335" y="150" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="bold">11 modules</text>
+  <text x="425" y="150" text-anchor="middle" fill="#30363d" font-family="monospace" font-size="12">|</text>
+  <text x="520" y="150" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="bold">61 theorems</text>
+  <text x="615" y="150" text-anchor="middle" fill="#30363d" font-family="monospace" font-size="12">|</text>
+  <text x="720" y="150" text-anchor="middle" fill="#7ee787" font-family="monospace" font-size="12" font-weight="bold">7 tactic macros</text>
+  <text x="825" y="150" text-anchor="middle" fill="#30363d" font-family="monospace" font-size="12">|</text>
+  <text x="955" y="150" text-anchor="middle" fill="#7ee787" font-family="monospace" font-size="12" font-weight="bold">100% axiom coverage</text>
+  <text x="1075" y="150" text-anchor="middle" fill="#30363d" font-family="monospace" font-size="12">|</text>
+  <text x="1135" y="150" text-anchor="middle" fill="#7ee787" font-family="monospace" font-size="12" font-weight="bold">0 warnings</text>
+
+  <!-- Core Package Card -->
+  <g filter="url(#shadow)">
+    <rect x="60" y="176" width="510" height="196" rx="12" fill="url(#coreCard)" stroke="#2ea043" stroke-width="1.5"/>
+    <text x="86" y="210" fill="#ffffff" font-family="system-ui,-apple-system,sans-serif" font-size="20" font-weight="700">AprenderLean.Core</text>
+    <text x="544" y="210" text-anchor="end" fill="#7ee787" font-family="monospace" font-size="12">core/ · 0 external deps</text>
+    <text x="86" y="232" fill="#a7f3d0" font-family="system-ui,-apple-system,sans-serif" font-size="13">Pure Lean 4 systems &amp; tensor-layout proofs — builds in &lt;2s without Mathlib</text>
+
+    <rect x="86" y="250" width="220" height="44" rx="6" fill="#0d1117" fill-opacity="0.55" stroke="#2ea043" stroke-opacity="0.5"/>
+    <text x="98" y="269" fill="#ffffff" font-family="monospace" font-size="12" font-weight="bold">Shape (12 theorems)</text>
+    <text x="98" y="285" fill="#8b949e" font-family="system-ui,-apple-system,sans-serif" font-size="11">ceilDiv, GQA, broadcast</text>
+
+    <rect x="324" y="250" width="220" height="44" rx="6" fill="#0d1117" fill-opacity="0.55" stroke="#2ea043" stroke-opacity="0.5"/>
+    <text x="336" y="269" fill="#ffffff" font-family="monospace" font-size="12" font-weight="bold">Quantize (7 theorems)</text>
+    <text x="336" y="285" fill="#8b949e" font-family="system-ui,-apple-system,sans-serif" font-size="11">Q4_0, Q4_K, Q6_K, FP8</text>
+
+    <rect x="86" y="306" width="220" height="44" rx="6" fill="#0d1117" fill-opacity="0.55" stroke="#2ea043" stroke-opacity="0.5"/>
+    <text x="98" y="325" fill="#ffffff" font-family="monospace" font-size="12" font-weight="bold">Indexing (6 theorems)</text>
+    <text x="98" y="341" fill="#8b949e" font-family="system-ui,-apple-system,sans-serif" font-size="11">2D/3D bijections, slices</text>
+
+    <rect x="324" y="306" width="220" height="44" rx="6" fill="#0d1117" fill-opacity="0.55" stroke="#2ea043" stroke-opacity="0.5"/>
+    <text x="336" y="325" fill="#ffffff" font-family="monospace" font-size="12" font-weight="bold">Tactics (3 macros)</text>
+    <text x="336" y="341" fill="#8b949e" font-family="system-ui,-apple-system,sans-serif" font-size="11">apl_ceil_div, apl_bounds</text>
+  </g>
+
+  <!-- Arrow between Core and Math -->
+  <path d="M 575 274 L 622 274" stroke="#58a6ff" stroke-width="2.5" stroke-dasharray="4 3"/>
+  <polygon points="622,268 632,274 622,280" fill="#58a6ff"/>
+
+  <!-- Math Package Card -->
+  <g filter="url(#shadow)">
+    <rect x="630" y="176" width="510" height="196" rx="12" fill="url(#mathCard)" stroke="#8957e5" stroke-width="1.5"/>
+    <text x="656" y="210" fill="#ffffff" font-family="system-ui,-apple-system,sans-serif" font-size="20" font-weight="700">AprenderLean.Math</text>
+    <text x="1114" y="210" text-anchor="end" fill="#d2a8ff" font-family="monospace" font-size="12">math/ · Mathlib + cslib</text>
+    <text x="656" y="232" fill="#e2d4ff" font-family="system-ui,-apple-system,sans-serif" font-size="13">Real-valued ML kernels, numerical bounds &amp; selective Cslib automata</text>
+
+    <rect x="656" y="250" width="142" height="44" rx="6" fill="#0d1117" fill-opacity="0.55" stroke="#8957e5" stroke-opacity="0.5"/>
+    <text x="666" y="269" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">RVec (7) + Tactics</text>
+    <text x="666" y="285" fill="#8b949e" font-family="system-ui,-apple-system,sans-serif" font-size="10">sum, dot, 4 macros</text>
+
+    <rect x="810" y="250" width="142" height="44" rx="6" fill="#0d1117" fill-opacity="0.55" stroke="#8957e5" stroke-opacity="0.5"/>
+    <text x="820" y="269" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">Softmax (8)</text>
+    <text x="820" y="285" fill="#8b949e" font-family="system-ui,-apple-system,sans-serif" font-size="10">unity, shift, log</text>
+
+    <rect x="964" y="250" width="150" height="44" rx="6" fill="#0d1117" fill-opacity="0.55" stroke="#8957e5" stroke-opacity="0.5"/>
+    <text x="974" y="269" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">Attention (8)</text>
+    <text x="974" y="285" fill="#8b949e" font-family="system-ui,-apple-system,sans-serif" font-size="10">SDPA, ALiBi decay</text>
+
+    <rect x="656" y="306" width="142" height="44" rx="6" fill="#0d1117" fill-opacity="0.55" stroke="#8957e5" stroke-opacity="0.5"/>
+    <text x="666" y="325" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">Norm (6)</text>
+    <text x="666" y="341" fill="#8b949e" font-family="system-ui,-apple-system,sans-serif" font-size="10">RMSNorm, LayerNorm</text>
+
+    <rect x="810" y="306" width="142" height="44" rx="6" fill="#0d1117" fill-opacity="0.55" stroke="#8957e5" stroke-opacity="0.5"/>
+    <text x="820" y="325" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">Rounding (6)</text>
+    <text x="820" y="341" fill="#8b949e" font-family="system-ui,-apple-system,sans-serif" font-size="10">≤ s/2 quant error</text>
+
+    <rect x="964" y="306" width="150" height="44" rx="6" fill="#0d1117" fill-opacity="0.55" stroke="#8957e5" stroke-opacity="0.5"/>
+    <text x="974" y="325" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">CslibBridge (1)</text>
+    <text x="974" y="341" fill="#8b949e" font-family="system-ui,-apple-system,sans-serif" font-size="10">selective Cslib DA</text>
+  </g>
+
+  <!-- 4-Layer Sovereign Verification Pipeline -->
+  <rect x="60" y="396" width="1080" height="72" rx="10" fill="url(#gateBar)" stroke="#30363d" stroke-width="1"/>
+  <text x="600" y="418" text-anchor="middle" fill="#8b949e" font-family="monospace" font-size="11" font-weight="bold" letter-spacing="1">4-LAYER SOVEREIGN VERIFICATION &amp; 100% COVERAGE PIPELINE</text>
+
+  <text x="195" y="446" text-anchor="middle" fill="#7ee787" font-family="monospace" font-size="12" font-weight="bold">1. Zero-Warn Build + Escape Scan</text>
+  <text x="335" y="446" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12">→</text>
+  <text x="480" y="446" text-anchor="middle" fill="#7ee787" font-family="monospace" font-size="12" font-weight="bold">2. 100% Axiom + Def + Macro Gate</text>
+  <text x="625" y="446" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12">→</text>
+  <text x="770" y="446" text-anchor="middle" fill="#7ee787" font-family="monospace" font-size="12" font-weight="bold">3. leanexport + leanchecker</text>
+  <text x="910" y="446" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12">→</text>
+  <text x="1025" y="446" text-anchor="middle" fill="#7ee787" font-family="monospace" font-size="12" font-weight="bold">4. con-leche + README</text>
+</svg>

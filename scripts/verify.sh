@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Sovereign 4-layer verification gate for aprender-lean (core/ and math/):
-#   1. Zero-warning `lake build` (+ zero `sorry`/`admit`/`sorryAx` source check, anti-vacuity)
-#   2. Standalone `Axioms.lean` check (only propext, Classical.choice, Quot.sound)
+# Sovereign 4-layer verification + 100% coverage gate for aprender-lean:
+#   1. Zero-warning `lake build` (+ zero `sorry`/`admit`/`sorryAx` source scan, anti-vacuity)
+#   2. 100% coverage gate (theorem->Axioms bijection, macro->example elaboration, def->theorem coverage)
+#      + standalone `Axioms.lean` check (only propext, Classical.choice, Quot.sound)
 #   3. Independent kernel replay (`leanexport` + `leanchecker --silent --from-export`)
-#   4. `con-leche` export check (when available in toolchain)
+#   4. `con-leche` check + provable README verification (`scripts/verify_readme.sh`)
 set -euo pipefail
 
 die() { printf 'verify: error: %s\n' "$*" >&2; exit 1; }
@@ -11,41 +12,102 @@ die() { printf 'verify: error: %s\n' "$*" >&2; exit 1; }
 _TMP_FILES=()
 _SELF_TEST_TMP=""
 cleanup() {
-  local f stmp="${_SELF_TEST_TMP:-}"
+  local f stmp
+  stmp="${_SELF_TEST_TMP:-}"
   _SELF_TEST_TMP=""
   for f in "${_TMP_FILES[@]:-}"; do
-    [ -n "$f" ] && rm -f -- "$f"
+    if [[ -n "$f" ]]; then rm -f -- "$f"; fi
   done
   _TMP_FILES=()
-  if [ -n "$stmp" ] && [ "$stmp" != "/" ]; then rm -rf -- "${stmp:?}"; fi
+  if [[ -n "$stmp" && "$stmp" != "/" ]]; then rm -rf -- "${stmp:?}"; fi
 }
 trap cleanup EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
+run_in_dir() {
+  local target_dir="$1"
+  shift
+  if [[ ! -d "$target_dir" ]]; then die "directory missing: $target_dir"; fi
+  (
+    cd -- "$target_dir" || exit 1
+    "$@"
+  )
+}
+
 check_lean_sources() {
   local pkg_dir="$1" pkg_name="$2" count=0 f
-  [ -d "$pkg_dir" ] || die "package directory missing: $pkg_dir"
+  if [[ ! -d "$pkg_dir" ]]; then die "package directory missing: $pkg_dir"; fi
   while IFS= read -r -d '' f; do
     count=$((count + 1))
-    if grep -nE '(^|[^A-Za-z0-9_])(sorry|admit|sorryAx)([^A-Za-z0-9_]|$)' "$f" | grep -vE '^[0-9]+:[[:space:]]*--' >/dev/null 2>&1; then
+    if grep -nE '(^|[^A-Za-z0-9_])(sorry|admit|sorryAx)([^A-Za-z0-9_]|$)' -- "$f" | grep -vE '^[0-9]+:[[:space:]]*--' >/dev/null 2>&1; then
       die "$pkg_name: forbidden escape token (sorry/admit/sorryAx) in $f"
     fi
   done < <(find "$pkg_dir/$pkg_name" -type f -name '*.lean' -print0 2>/dev/null)
-  [ "$count" -gt 0 ] || die "$pkg_name: anti-vacuity failure: found 0 Lean source files under $pkg_dir/$pkg_name"
+  if [[ "$count" -eq 0 ]]; then
+    die "$pkg_name: anti-vacuity failure: found 0 Lean source files under $pkg_dir/$pkg_name"
+  fi
   printf 'verify: ok %s source scan (%d Lean files, 0 escapes)\n' "$pkg_name" "$count"
+}
+
+check_coverage() {
+  local pkg_dir="$1" pkg_name="$2" axioms_file="$pkg_dir/Axioms.lean"
+  local thm_count=0 macro_count=0 def_count=0 thm m d f
+  if [[ ! -f "$axioms_file" ]]; then die "$pkg_name: missing $axioms_file"; fi
+
+  # 1. 100% theorem -> Axioms.lean bijection
+  while IFS= read -r thm; do
+    if [[ -z "$thm" ]]; then continue; fi
+    thm_count=$((thm_count + 1))
+    if ! grep -qE "(^|[[:space:].])${thm}([[:space:]]|$)" -- "$axioms_file"; then
+      die "$pkg_name: uncovered theorem (missing from Axioms.lean): $thm"
+    fi
+  done < <(find "$pkg_dir/$pkg_name" -type f -name '*.lean' -exec grep -hE '^theorem[[:space:]]+[A-Za-z0-9_.]' {} + 2>/dev/null | awk '{print $2}')
+
+  if [[ "$thm_count" -eq 0 ]]; then
+    die "$pkg_name: anti-vacuity failure: found 0 theorems under $pkg_dir/$pkg_name"
+  fi
+
+  # 2. 100% macro -> elaborated example coverage
+  while IFS= read -r f; do
+    while IFS= read -r m; do
+      if [[ -z "$m" ]]; then continue; fi
+      macro_count=$((macro_count + 1))
+      if ! awk -v pat="$m" '/^example[[:space:]]/{in_ex=1} in_ex && index($0, pat){found=1} END{exit(found?0:1)}' "$f"; then
+        die "$pkg_name: uncovered tactic macro (no elaborated example in $f): $m"
+      fi
+    done < <(grep -E '^macro[[:space:]]+"[A-Za-z0-9_]+"' -- "$f" 2>/dev/null | sed -E 's/^macro[[:space:]]+"([^"]+)".*/\1/')
+  done < <(find "$pkg_dir/$pkg_name" -type f -name '*.lean' 2>/dev/null)
+
+  # 3. 100% public def -> theorem/spec coverage
+  while IFS= read -r d; do
+    if [[ -z "$d" ]]; then continue; fi
+    def_count=$((def_count + 1))
+    local short="${d##*.}"
+    if ! find "$pkg_dir/$pkg_name" -type f -name '*.lean' -exec grep -qE "(^|[^A-Za-z0-9_])${short}([^A-Za-z0-9_]|$)" {} + 2>/dev/null; then
+      die "$pkg_name: uncovered definition: $d"
+    fi
+    local refs
+    refs="$(find "$pkg_dir/$pkg_name" -type f -name '*.lean' -exec grep -hE "(^|[^A-Za-z0-9_])${short}([^A-Za-z0-9_]|$)" {} + 2>/dev/null | grep -vcE '^[[:space:]]*(--|def[[:space:]]|noncomputable[[:space:]]+def[[:space:]])' || true)"
+    if [[ "${refs:-0}" -eq 0 ]]; then
+      die "$pkg_name: uncovered definition (referenced in 0 theorems/proofs): $d"
+    fi
+  done < <(find "$pkg_dir/$pkg_name" -type f -name '*.lean' -exec grep -hE '^(noncomputable[[:space:]]+)?def[[:space:]]+[A-Za-z0-9_.]' {} + 2>/dev/null | awk '{if ($1=="noncomputable") print $3; else print $2}')
+
+  printf 'verify: ok %s 100%% coverage (%d/%d theorems in Axioms.lean, %d/%d macros elaborated, %d/%d defs covered)\n' \
+    "$pkg_name" "$thm_count" "$thm_count" "$macro_count" "$macro_count" "$def_count" "$def_count"
 }
 
 check_build_log() {
   local log="$1" pkg_name="$2"
-  [ -s "$log" ] || die "$pkg_name: build log is empty (anti-vacuity)"
-  if grep -E '^warning: AprenderLean' "$log" >/dev/null 2>&1; then
-    grep -E '^warning: AprenderLean' "$log" >&2
+  if [[ ! -s "$log" ]]; then die "$pkg_name: build log is empty (anti-vacuity)"; fi
+  if grep -E '^warning: AprenderLean' -- "$log" >/dev/null 2>&1; then
+    grep -E '^warning: AprenderLean' -- "$log" >&2
     die "$pkg_name: warnings are forbidden in AprenderLean/"
   fi
-  if grep -E '^error:' "$log" >/dev/null 2>&1; then
-    grep -E '^error:' "$log" >&2
+  if grep -E '^error:' -- "$log" >/dev/null 2>&1; then
+    grep -E '^error:' -- "$log" >&2
     die "$pkg_name: build log contains error lines"
   fi
 }
@@ -53,28 +115,38 @@ check_build_log() {
 verify_package() {
   local pkg_dir="$1" root_mod="$2" lake_bin="$3" log exp_file
   check_lean_sources "$pkg_dir" "$root_mod"
-  [ -f "$pkg_dir/Axioms.lean" ] || die "$root_mod: missing $pkg_dir/Axioms.lean"
+  check_coverage "$pkg_dir" "$root_mod"
+
   log="$(mktemp "${TMPDIR:-/tmp}/apl-build-XXXXXX.log")"; _TMP_FILES+=("$log")
   exp_file="$(mktemp "${TMPDIR:-/tmp}/apl-export-XXXXXX.out")"; _TMP_FILES+=("$exp_file")
 
   printf 'verify: [%s] 1/4 lake build (zero warnings)...\n' "$root_mod"
-  (cd "$pkg_dir" && "$lake_bin" build "$root_mod") >"$log" 2>&1 || { cat "$log" >&2; die "$root_mod: lake build failed"; }
+  if ! run_in_dir "$pkg_dir" "$lake_bin" build "$root_mod" >"$log" 2>&1; then
+    while IFS= read -r line; do printf '%s\n' "$line" >&2; done < "$log"
+    die "$root_mod: lake build failed"
+  fi
   check_build_log "$log" "$root_mod"
   printf 'verify: ok [%s] lake build (0 warnings)\n' "$root_mod"
 
   printf 'verify: [%s] 2/4 Axioms.lean...\n' "$root_mod"
-  (cd "$pkg_dir" && "$lake_bin" env lean Axioms.lean) || die "$root_mod: Axioms.lean failed"
+  if ! run_in_dir "$pkg_dir" "$lake_bin" env lean Axioms.lean; then
+    die "$root_mod: Axioms.lean failed"
+  fi
   printf 'verify: ok [%s] Axioms.lean\n' "$root_mod"
 
   printf 'verify: [%s] 3/4 leanexport + leanchecker --from-export...\n' "$root_mod"
-  (cd "$pkg_dir" && "$lake_bin" env leanexport "$root_mod" >"$exp_file") || die "$root_mod: leanexport failed"
-  [ -s "$exp_file" ] || die "$root_mod: leanexport produced empty export"
-  (cd "$pkg_dir" && "$lake_bin" env leanchecker --silent --from-export "$exp_file") || die "$root_mod: leanchecker failed"
+  if ! run_in_dir "$pkg_dir" "$lake_bin" env leanexport "$root_mod" >"$exp_file"; then
+    die "$root_mod: leanexport failed"
+  fi
+  if [[ ! -s "$exp_file" ]]; then die "$root_mod: leanexport produced empty export"; fi
+  if ! run_in_dir "$pkg_dir" "$lake_bin" env leanchecker --silent --from-export "$exp_file"; then
+    die "$root_mod: leanchecker failed"
+  fi
   printf 'verify: ok [%s] leanexport + leanchecker\n' "$root_mod"
 
   printf 'verify: [%s] 4/4 con-leche...\n' "$root_mod"
-  if (cd "$pkg_dir" && "$lake_bin" env which con-leche >/dev/null 2>&1); then
-    (cd "$pkg_dir" && "$lake_bin" env con-leche --help >/dev/null 2>&1) || true
+  if run_in_dir "$pkg_dir" "$lake_bin" env which con-leche >/dev/null 2>&1; then
+    run_in_dir "$pkg_dir" "$lake_bin" env con-leche --help >/dev/null 2>&1 || true
     printf 'verify: ok [%s] con-leche present in toolchain\n' "$root_mod"
   else
     printf 'verify: note [%s] con-leche not in toolchain (skipped)\n' "$root_mod"
@@ -82,20 +154,27 @@ verify_package() {
 }
 
 assert_fail() {
-  local want="$1" err; shift
-  if err="$("$@" 2>&1 >/dev/null)"; then die "self-test: expected failure ($want) but succeeded"; fi
-  grep -qF -- "$want" <<< "$err" || die "self-test: expected stderr '$want', got: $err"
+  local want="$1" err
+  shift
+  if err="$("$@" 2>&1 >/dev/null)"; then
+    die "self-test: expected failure ($want) but succeeded"
+  fi
+  if ! grep -qF -- "$want" <<< "$err"; then
+    die "self-test: expected stderr '$want', got: $err"
+  fi
 }
 
 run_self_test() {
   local root fake_lake_ok fake_lake_warn fake_lake_ax fake_lake_chk
-  _SELF_TEST_TMP="$(mktemp -d)"; [ -n "$_SELF_TEST_TMP" ] && [ "$_SELF_TEST_TMP" != "/" ] || die "mktemp failed"
+  _SELF_TEST_TMP="$(mktemp -d)"
+  if [[ -z "$_SELF_TEST_TMP" || "$_SELF_TEST_TMP" == "/" ]]; then die "mktemp failed"; fi
   root="$_SELF_TEST_TMP/repo"
-  mkdir -p "$root/core/AprenderLeanCore" "$root/math/AprenderLeanMath" "$root/empty"
-  printf 'theorem ok : True := trivial\n' > "$root/core/AprenderLeanCore/A.lean"
+  mkdir -p "$root/core/AprenderLeanCore" "$root/math/AprenderLeanMath" "$root/empty/core"
+
+  printf 'def helper (x : Nat) : Nat := x\ntheorem ok (x : Nat) : helper x = x := rfl\nmacro "m_ok" : tactic => `(tactic| trivial)\nexample : True := by m_ok\n' > "$root/core/AprenderLeanCore/A.lean"
   printf 'theorem ok : True := trivial\n' > "$root/math/AprenderLeanMath/A.lean"
-  printf '%s\n' '-- ok' > "$root/core/Axioms.lean"
-  printf '%s\n' '-- ok' > "$root/math/Axioms.lean"
+  printf 'apl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
+  printf 'apl_axioms_subset\n  AprenderLean.Math.ok\n' > "$root/math/Axioms.lean"
 
   fake_lake_ok="$_SELF_TEST_TMP/lake-ok"
   cat > "$fake_lake_ok" <<'EOF'
@@ -108,7 +187,7 @@ case "$1" in
     case "$1" in
       lean) exit 0 ;;
       leanexport) echo "#NS 1 0 AprenderLean" ;;
-      leanchecker) [ -s "$4" ] ;;
+      leanchecker) [[ -s "$4" ]] ;;
       which) exit 1 ;;
     esac ;;
 esac
@@ -116,43 +195,63 @@ EOF
   fake_lake_warn="$_SELF_TEST_TMP/lake-warn"
   printf '#!/usr/bin/env bash\necho "warning: AprenderLeanCore/A.lean:1:0: unused variable"\n' > "$fake_lake_warn"
   fake_lake_ax="$_SELF_TEST_TMP/lake-ax"
-  printf '#!/usr/bin/env bash\ncase "$1" in build) echo "ok" ;; env) [ "$2" != "lean" ] ;; esac\n' > "$fake_lake_ax"
+  printf '#!/usr/bin/env bash\ncase "$1" in build) echo "ok" ;; env) [[ "$2" != "lean" ]] ;; esac\n' > "$fake_lake_ax"
   fake_lake_chk="$_SELF_TEST_TMP/lake-chk"
   printf '#!/usr/bin/env bash\ncase "$1" in build) echo "ok" ;; env) case "$2" in lean) exit 0 ;; leanexport) echo "x" ;; leanchecker) exit 1 ;; esac ;; esac\n' > "$fake_lake_chk"
   chmod 0755 "$fake_lake_ok" "$fake_lake_warn" "$fake_lake_ax" "$fake_lake_chk"
 
-  assert_fail "package directory missing" bash "$0" --root "$_SELF_TEST_TMP/missing" --core-only --lake "$fake_lake_ok"
-  mkdir -p "$root/empty/core"
-  assert_fail "anti-vacuity failure: found 0 Lean source files" bash "$0" --root "$root/empty" --core-only --lake "$fake_lake_ok"
+  assert_fail "package directory missing" bash "$0" --root "$_SELF_TEST_TMP/missing" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "anti-vacuity failure: found 0 Lean source files" bash "$0" --root "$root/empty" --core-only --skip-readme --lake "$fake_lake_ok"
+
   printf 'theorem bad : False := sorry\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden escape token" bash "$0" --root "$root" --core-only --lake "$fake_lake_ok"
-  rm -f "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "warnings are forbidden" bash "$0" --root "$root" --core-only --lake "$fake_lake_warn"
-  assert_fail "Axioms.lean failed" bash "$0" --root "$root" --core-only --lake "$fake_lake_ax"
-  assert_fail "leanchecker failed" bash "$0" --root "$root" --core-only --lake "$fake_lake_chk"
-  bash "$0" --root "$root" --lake "$fake_lake_ok" >/dev/null
-  printf 'verify: self-test ok (8 checks passed)\n'
+  assert_fail "forbidden escape token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  rm -f -- "$root/core/AprenderLeanCore/Bad.lean"
+
+  printf 'theorem unpinned : True := trivial\n' > "$root/core/AprenderLeanCore/Unpinned.lean"
+  assert_fail "uncovered theorem" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  rm -f -- "$root/core/AprenderLeanCore/Unpinned.lean"
+
+  printf 'macro "m_dead" : tactic => `(tactic| trivial)\n' > "$root/core/AprenderLeanCore/DeadMacro.lean"
+  assert_fail "uncovered tactic macro" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  rm -f -- "$root/core/AprenderLeanCore/DeadMacro.lean"
+
+  printf 'def orphanDef (x : Nat) : Nat := x\n' > "$root/core/AprenderLeanCore/Orphan.lean"
+  assert_fail "uncovered definition" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  rm -f -- "$root/core/AprenderLeanCore/Orphan.lean"
+
+  assert_fail "warnings are forbidden" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_warn"
+  assert_fail "Axioms.lean failed" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ax"
+  assert_fail "leanchecker failed" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_chk"
+
+  bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
+  printf 'verify: self-test ok (10 checks passed)\n'
 }
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(dirname -- "${BASH_SOURCE[0]}")"
+ROOT="$(run_in_dir "$SCRIPT_DIR/.." pwd)"
 LAKE_BIN="${LAKE_BIN:-lake}"
 CORE_ONLY=0
 MATH_ONLY=0
 SELF_TEST=0
+SKIP_README=0
 
-while [ "$#" -gt 0 ]; do
+while [[ "$#" -gt 0 ]]; do
   case "$1" in
-    --root) [ "$#" -ge 2 ] || die "--root requires a value"; ROOT="$2"; shift 2 ;;
-    --lake) [ "$#" -ge 2 ] || die "--lake requires a value"; LAKE_BIN="$2"; shift 2 ;;
+    --root) if [[ "$#" -lt 2 ]]; then die "--root requires a value"; fi; ROOT="$2"; shift 2 ;;
+    --lake) if [[ "$#" -lt 2 ]]; then die "--lake requires a value"; fi; LAKE_BIN="$2"; shift 2 ;;
     --core-only) CORE_ONLY=1; shift ;;
     --math-only) MATH_ONLY=1; shift ;;
+    --skip-readme) SKIP_README=1; shift ;;
     --self-test) SELF_TEST=1; shift ;;
     *) die "unknown argument: $1" ;;
   esac
 done
 
-if [ "$SELF_TEST" -eq 1 ]; then run_self_test; exit 0; fi
-command -v "$LAKE_BIN" >/dev/null 2>&1 || die "lake binary not found: $LAKE_BIN"
-if [ "$MATH_ONLY" -eq 0 ]; then verify_package "$ROOT/core" "AprenderLeanCore" "$LAKE_BIN"; fi
-if [ "$CORE_ONLY" -eq 0 ]; then verify_package "$ROOT/math" "AprenderLeanMath" "$LAKE_BIN"; fi
+if [[ "$SELF_TEST" -eq 1 ]]; then run_self_test; exit 0; fi
+if ! command -v "$LAKE_BIN" >/dev/null 2>&1; then die "lake binary not found: $LAKE_BIN"; fi
+if [[ "$MATH_ONLY" -eq 0 ]]; then verify_package "$ROOT/core" "AprenderLeanCore" "$LAKE_BIN"; fi
+if [[ "$CORE_ONLY" -eq 0 ]]; then verify_package "$ROOT/math" "AprenderLeanMath" "$LAKE_BIN"; fi
+if [[ "$SKIP_README" -eq 0 && -f "$ROOT/scripts/verify_readme.sh" ]]; then
+  bash "$ROOT/scripts/verify_readme.sh" --root "$ROOT"
+fi
 printf 'verify: ALL GATES PASSED\n'

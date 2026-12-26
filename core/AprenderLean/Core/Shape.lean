@@ -105,6 +105,6 @@ theorem axisBroadcastDim_comm {a b : Nat} (h : axisBroadcastCompat a b) :
   rcases h with rfl | rfl | rfl
   · rfl
   · simp
-  · split <;> omega
+  · by_cases ha : a = 1 <;> simp [ha]
 
 end AprenderLean.Core

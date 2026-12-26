@@ -102,6 +102,9 @@ theorem axisBroadcastCompat_symm {a b : Nat} (h : axisBroadcastCompat a b) :
 theorem axisBroadcastDim_comm {a b : Nat} (h : axisBroadcastCompat a b) :
     axisBroadcastDim a b = axisBroadcastDim b a := by
   unfold axisBroadcastDim
-  rcases h with rfl | rfl | rfl <;> simp
+  rcases h with rfl | rfl | rfl
+  · rfl
+  · simp
+  · split <;> omega
 
 end AprenderLean.Core

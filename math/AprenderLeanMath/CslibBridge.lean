@@ -10,7 +10,7 @@ transition systems (`Cslib.FLTS`) for verifying training loops, inference
 session state machines, and streaming decoders.
 -/
 
-namespace AprenderLeanMath.CslibBridge
+namespace AprenderLean.Math.CslibBridge
 
 /-- A deterministic state transition step in a training or inference loop,
 backed by `Cslib.Automata.DA`. -/
@@ -21,4 +21,4 @@ theorem run_zero {State Symbol : Type*} (M : DeterministicLoop State Symbol)
     (xs : Cslib.ωSequence Symbol) :
     M.run xs 0 = M.start := rfl
 
-end AprenderLeanMath.CslibBridge
+end AprenderLean.Math.CslibBridge

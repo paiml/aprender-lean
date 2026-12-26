@@ -9,4 +9,4 @@ package «aprender-lean-core» where
 
 @[default_target]
 lean_lib «AprenderLean» where
-  roots := #[`AprenderLeanCore]
+  roots := #[`AprenderLeanCore, `AprenderLean.Core]

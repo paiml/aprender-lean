@@ -3,7 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
-# AprenderLeanMath.Softmax
+# AprenderLean.Math.Softmax
 
 Canonical `softmax` and `log_softmax` definitions with kernel-checked
 partition-of-unity, positivity, `(0, 1]` bounds, shift/max-subtraction

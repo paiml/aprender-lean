@@ -2,7 +2,7 @@ import AprenderLeanMath.Softmax
 import Mathlib.Analysis.Real.Sqrt
 
 /-!
-# AprenderLeanMath.Attention
+# AprenderLean.Math.Attention
 
 Scaled dot-product attention scores, `1 / √d` scaling positivity,
 ALiBi geometric slope schedule, and attention-weight simplex invariants.

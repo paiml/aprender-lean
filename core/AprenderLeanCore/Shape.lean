@@ -1,5 +1,5 @@
 /-!
-# AprenderLeanCore.Shape
+# AprenderLean.Core.Shape
 
 Zero-dependency Lean 4 definitions and kernel-checked theorems for tensor
 shapes, element counts, ceiling-division tiling, head-dimension / GQA

@@ -2,7 +2,7 @@ import Cslib.Computability.Automata.DA.Basic
 import Cslib.Foundations.Semantics.FLTS.Basic
 
 /-!
-# AprenderLeanMath.CslibBridge
+# AprenderLean.Math.CslibBridge
 
 Selective imports from `leanprover/cslib` (NEVER umbrella `import Cslib`)
 providing deterministic automata (`Cslib.Automata.DA`) and finite labeled

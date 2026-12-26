@@ -1,7 +1,7 @@
-import AprenderLean.Core.Shape
+import AprenderLeanCore.Shape
 
 /-!
-# AprenderLean.Core.Quantize
+# AprenderLeanCore.Quantize
 
 Zero-dependency Lean 4 definitions and kernel-checked theorems for block and
 super-block quantization layouts (`Q4_0`, `Q4_K`, `Q6_K`, `FP8`), padded row

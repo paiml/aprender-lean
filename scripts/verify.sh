@@ -32,8 +32,8 @@ check_lean_sources() {
     if grep -nE '(^|[^A-Za-z0-9_])(sorry|admit|sorryAx)([^A-Za-z0-9_]|$)' "$f" | grep -vE '^[0-9]+:[[:space:]]*--' >/dev/null 2>&1; then
       die "$pkg_name: forbidden escape token (sorry/admit/sorryAx) in $f"
     fi
-  done < <(find "$pkg_dir/AprenderLean" -type f -name '*.lean' -print0 2>/dev/null)
-  [ "$count" -gt 0 ] || die "$pkg_name: anti-vacuity failure: found 0 Lean source files under $pkg_dir/AprenderLean"
+  done < <(find "$pkg_dir/$pkg_name" -type f -name '*.lean' -print0 2>/dev/null)
+  [ "$count" -gt 0 ] || die "$pkg_name: anti-vacuity failure: found 0 Lean source files under $pkg_dir/$pkg_name"
   printf 'verify: ok %s source scan (%d Lean files, 0 escapes)\n' "$pkg_name" "$count"
 }
 
@@ -91,9 +91,9 @@ run_self_test() {
   local root fake_lake_ok fake_lake_warn fake_lake_ax fake_lake_chk
   _SELF_TEST_TMP="$(mktemp -d)"; [ -n "$_SELF_TEST_TMP" ] && [ "$_SELF_TEST_TMP" != "/" ] || die "mktemp failed"
   root="$_SELF_TEST_TMP/repo"
-  mkdir -p "$root/core/AprenderLean/Core" "$root/math/AprenderLean/Math" "$root/empty"
-  printf 'theorem ok : True := trivial\n' > "$root/core/AprenderLean/Core/A.lean"
-  printf 'theorem ok : True := trivial\n' > "$root/math/AprenderLean/Math/A.lean"
+  mkdir -p "$root/core/AprenderLeanCore" "$root/math/AprenderLeanMath" "$root/empty"
+  printf 'theorem ok : True := trivial\n' > "$root/core/AprenderLeanCore/A.lean"
+  printf 'theorem ok : True := trivial\n' > "$root/math/AprenderLeanMath/A.lean"
   printf '%s\n' '-- ok' > "$root/core/Axioms.lean"
   printf '%s\n' '-- ok' > "$root/math/Axioms.lean"
 
@@ -114,7 +114,7 @@ case "$1" in
 esac
 EOF
   fake_lake_warn="$_SELF_TEST_TMP/lake-warn"
-  printf '#!/usr/bin/env bash\necho "warning: AprenderLean/Core/A.lean:1:0: unused variable"\n' > "$fake_lake_warn"
+  printf '#!/usr/bin/env bash\necho "warning: AprenderLeanCore/A.lean:1:0: unused variable"\n' > "$fake_lake_warn"
   fake_lake_ax="$_SELF_TEST_TMP/lake-ax"
   printf '#!/usr/bin/env bash\ncase "$1" in build) echo "ok" ;; env) [ "$2" != "lean" ] ;; esac\n' > "$fake_lake_ax"
   fake_lake_chk="$_SELF_TEST_TMP/lake-chk"
@@ -124,9 +124,9 @@ EOF
   assert_fail "package directory missing" bash "$0" --root "$_SELF_TEST_TMP/missing" --core-only --lake "$fake_lake_ok"
   mkdir -p "$root/empty/core"
   assert_fail "anti-vacuity failure: found 0 Lean source files" bash "$0" --root "$root/empty" --core-only --lake "$fake_lake_ok"
-  printf 'theorem bad : False := sorry\n' > "$root/core/AprenderLean/Core/Bad.lean"
+  printf 'theorem bad : False := sorry\n' > "$root/core/AprenderLeanCore/Bad.lean"
   assert_fail "forbidden escape token" bash "$0" --root "$root" --core-only --lake "$fake_lake_ok"
-  rm -f "$root/core/AprenderLean/Core/Bad.lean"
+  rm -f "$root/core/AprenderLeanCore/Bad.lean"
   assert_fail "warnings are forbidden" bash "$0" --root "$root" --core-only --lake "$fake_lake_warn"
   assert_fail "Axioms.lean failed" bash "$0" --root "$root" --core-only --lake "$fake_lake_ax"
   assert_fail "leanchecker failed" bash "$0" --root "$root" --core-only --lake "$fake_lake_chk"

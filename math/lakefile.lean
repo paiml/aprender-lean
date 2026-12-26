@@ -19,4 +19,4 @@ require cslib from git
 @[default_target]
 lean_lib «AprenderLeanMath» where
   roots := #[`AprenderLeanMath]
-  globs := #[.one `AprenderLeanMath, .submodules `AprenderLean.Math]
+  globs := #[.one `AprenderLeanMath, .submodules `AprenderLeanMath]

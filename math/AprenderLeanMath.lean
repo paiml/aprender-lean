@@ -1,6 +1,6 @@
-import AprenderLean.Math.RVec
-import AprenderLean.Math.Softmax
-import AprenderLean.Math.Attention
-import AprenderLean.Math.Norm
-import AprenderLean.Math.Rounding
-import AprenderLean.Math.CslibBridge
+import AprenderLeanMath.RVec
+import AprenderLeanMath.Softmax
+import AprenderLeanMath.Attention
+import AprenderLeanMath.Norm
+import AprenderLeanMath.Rounding
+import AprenderLeanMath.CslibBridge

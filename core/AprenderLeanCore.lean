@@ -1,4 +1,4 @@
-import AprenderLean.Core.Shape
-import AprenderLean.Core.Quantize
-import AprenderLean.Core.Indexing
-import AprenderLean.Core.Tactics
+import AprenderLeanCore.Shape
+import AprenderLeanCore.Quantize
+import AprenderLeanCore.Indexing
+import AprenderLeanCore.Tactics

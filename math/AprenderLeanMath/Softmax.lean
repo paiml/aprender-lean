@@ -1,9 +1,9 @@
-import AprenderLean.Math.RVec
+import AprenderLeanMath.RVec
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
-# AprenderLean.Math.Softmax
+# AprenderLeanMath.Softmax
 
 Canonical `softmax` and `log_softmax` definitions with kernel-checked
 partition-of-unity, positivity, `(0, 1]` bounds, shift/max-subtraction

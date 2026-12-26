@@ -4,7 +4,7 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.Linarith
 
 /-!
-# AprenderLean.Math.Rounding
+# AprenderLeanMath.Rounding
 
 Real clamping `[lo, hi]`, nearest-integer rounding error `|x - round x| ≤ 1/2`,
 and symmetric affine quantization error bounds.

@@ -1,8 +1,8 @@
-import AprenderLean.Math.RVec
+import AprenderLeanMath.RVec
 import Mathlib.Analysis.Real.Sqrt
 
 /-!
-# AprenderLean.Math.Norm
+# AprenderLeanMath.Norm
 
 `RMSNorm` and `LayerNorm` definitions with kernel-checked denominator
 positivity (`ε > 0`), scale invariance, and zero-mean centering theorems.

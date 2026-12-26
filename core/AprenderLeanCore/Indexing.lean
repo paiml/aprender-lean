@@ -1,5 +1,5 @@
 /-!
-# AprenderLean.Core.Indexing
+# AprenderLeanCore.Indexing
 
 Zero-dependency Lean 4 definitions and kernel-checked theorems for 2D/3D
 row-major flat-index bijections, tile-order coverage, and slice bounds.

@@ -7,7 +7,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
-# AprenderLean.Math.RVec
+# AprenderLeanMath.RVec
 
 Finite real vectors (`RVec n := Fin n → ℝ`), reductions (`sum`, `dot`, `normSq`),
 monotonicity/nonnegativity theorems, and reusable Math tactic macros.
@@ -82,7 +82,7 @@ macro "apl_weighted_bounds" : tactic =>
 /-- Unfold `RVec.sum` and close non-negativity, monotonicity, or constant-sum goals. -/
 macro "apl_rvec_sum" : tactic =>
   `(tactic| (
-    unfold AprenderLean.Math.RVec.sum
+    unfold AprenderLeanMath.RVec.sum
     first
     | exact Finset.sum_nonneg (fun i _ => by solve_by_elim)
     | exact Finset.sum_le_sum (fun i _ => by solve_by_elim)

@@ -29,7 +29,7 @@ theorem clampReal_mem {lo hi x : ℝ} (h : lo ≤ hi) :
 theorem clampReal_idempotent {lo hi x : ℝ} (h : lo ≤ hi) :
     clampReal lo hi (clampReal lo hi x) = clampReal lo hi x := by
   have ⟨hlo, hhi⟩ := clampReal_mem (x := x) h
-  unfold clampReal
+  change min hi (max lo (clampReal lo hi x)) = clampReal lo hi x
   rw [max_eq_right hlo, min_eq_right hhi]
 
 /-- Distance from any real `x` to `round x` is at most `1/2`. -/

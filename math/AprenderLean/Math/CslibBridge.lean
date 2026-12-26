@@ -16,8 +16,9 @@ namespace AprenderLean.Math.CslibBridge
 backed by `Cslib.Automata.DA`. -/
 abbrev DeterministicLoop (State Symbol : Type*) := Cslib.Automata.DA State Symbol
 
-/-- Running an empty input sequence leaves any deterministic loop in its start state. -/
-theorem run_nil {State Symbol : Type*} (M : DeterministicLoop State Symbol) :
-    M.run [] = M.start := rfl
+/-- Every infinite run of a deterministic loop starts at `M.start` at step `0`. -/
+theorem run_zero {State Symbol : Type*} (M : DeterministicLoop State Symbol)
+    (xs : Cslib.ωSequence Symbol) :
+    M.run xs 0 = M.start := rfl
 
 end AprenderLean.Math.CslibBridge

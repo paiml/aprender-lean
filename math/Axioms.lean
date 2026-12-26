@@ -82,4 +82,4 @@ apl_axioms_subset
   AprenderLean.Math.clampReal_idempotent
   AprenderLean.Math.abs_sub_round_le_half
   AprenderLean.Math.affine_quant_error_le_half_scale
-  AprenderLean.Math.CslibBridge.run_nil
+  AprenderLean.Math.CslibBridge.run_zero

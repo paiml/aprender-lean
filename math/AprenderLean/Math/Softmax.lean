@@ -45,8 +45,9 @@ theorem softmax_le_one {n : ℕ} (x : RVec (n + 1)) (i : Fin (n + 1)) :
 theorem softmax_sum_eq_one {n : ℕ} (x : RVec (n + 1)) :
     ∑ i : Fin (n + 1), softmax x i = 1 := by
   unfold softmax
-  rw [← Finset.sum_div]
-  exact div_self (ne_of_gt (softmax_partition_pos x))
+  simp_rw [div_eq_mul_inv]
+  rw [← Finset.sum_mul]
+  exact mul_inv_cancel₀ (ne_of_gt (softmax_partition_pos x))
 
 /-- Softmax is invariant under uniform constant shifts `x_j ↦ x_j + c`. -/
 theorem softmax_shift_invariant {n : ℕ} (x : RVec (n + 1)) (c : ℝ) (i : Fin (n + 1)) :

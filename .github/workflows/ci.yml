@@ -73,8 +73,8 @@ jobs:
   gate:
     name: gate
     needs: [verify, comply]
-    if: always()
-    runs-on: ubuntu-latest
+    if: always() && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: [self-hosted, tier2, docker]
     permissions: {}
     timeout-minutes: 5
     steps:

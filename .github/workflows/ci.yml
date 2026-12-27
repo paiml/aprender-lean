@@ -69,3 +69,24 @@ jobs:
           bash scripts/verify.sh --self-test
           bash scripts/verify_readme.sh --self-test
           bash scripts/verify_readme.sh
+
+  gate:
+    name: gate
+    needs: [verify, comply]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 5
+    steps:
+      - name: Require verify and comply success
+        env:
+          VERIFY_RESULT: ${{ needs.verify.result }}
+          COMPLY_RESULT: ${{ needs.comply.result }}
+        run: |
+          set -euo pipefail
+          printf 'gate: verify=%s comply=%s\n' "$VERIFY_RESULT" "$COMPLY_RESULT"
+          if [ "$VERIFY_RESULT" != "success" ] || [ "$COMPLY_RESULT" != "success" ]; then
+            printf 'gate: FAIL (both verify and comply must be success)\n' >&2
+            exit 1
+          fi
+          printf 'gate: PASS\n'

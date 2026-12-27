@@ -6,51 +6,66 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: [self-hosted, Linux, X64, clean-room]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Install elan
-        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
-        with:
-          lean-version-file: core/lean-toolchain
-          use-github-cache: false
-          build: false
-          test: false
-          lint: false
+      - name: Ensure pinned elan (sha256-verified, flocked, default $HOME/.elan)
+        env:
+          ELAN_VERSION: v4.2.4
+          ELAN_SHA256: 42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63
+        run: |
+          set -euo pipefail
+          (
+            flock -x 9
+            if [ ! -x "$HOME/.elan/bin/elan" ]; then
+              tgz="$RUNNER_TEMP/elan.tgz"
+              curl -fsSL --retry 3 --retry-delay 5 -o "$tgz" \
+                "https://github.com/leanprover/elan/releases/download/$ELAN_VERSION/elan-x86_64-unknown-linux-gnu.tar.gz"
+              printf '%s  %s\n' "$ELAN_SHA256" "$tgz" | sha256sum -c -
+              tar xzf "$tgz" -C "$RUNNER_TEMP"
+              "$RUNNER_TEMP/elan-init" -y --no-modify-path --default-toolchain none
+              "$HOME/.elan/bin/elan" --version | grep -qF "${ELAN_VERSION#v}"
+            else
+              got="$("$HOME/.elan/bin/elan" --version)"
+              printf 'elan already installed: %s\n' "$got"
+              printf '%s\n' "$got" | grep -qE '^elan [4-9]\.'
+            fi
+          ) 9>"$HOME/.elan-install.lock"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Verify AprenderLeanCore (zero-Mathlib)
-        run: bash scripts/verify.sh --core-only
+        run: bash scripts/verify.sh --core-only --skip-readme
       - name: Fetch Mathlib cache
         working-directory: math
-        run: |
-          lake update
-          lake exe cache get
+        run: lake exe cache get
       - name: Verify AprenderLeanMath (Mathlib + selective cslib)
-        run: bash scripts/verify.sh --math-only
+        run: bash scripts/verify.sh --math-only --skip-readme
       - name: Verify provable README and hero SVG claims
         run: bash scripts/verify_readme.sh
+      - name: Clean unpacked workspace build artifacts
+        if: always()
+        run: rm -rf core/.lake math/.lake
 
   comply:
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: [self-hosted, Linux, X64, clean-room]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Run shell syntax and README provability checks
+      - name: Run shell syntax, self-tests, and README provability checks
         run: |
           bash -n scripts/verify.sh scripts/verify_readme.sh
+          shellcheck -S error scripts/verify.sh scripts/verify_readme.sh
+          bash scripts/verify.sh --self-test
+          bash scripts/verify_readme.sh --self-test
           bash scripts/verify_readme.sh
-      - name: Run pmat comply check
-        run: |
-          if command -v pmat >/dev/null 2>&1; then
-            pmat comply check
-          else
-            echo "pmat not preinstalled on hosted runner; self-hosted fleet enforces pmat comply check"
-          fi

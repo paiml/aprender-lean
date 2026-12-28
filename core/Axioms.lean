@@ -63,3 +63,13 @@ apl_axioms_subset
   AprenderLean.Core.flatIdx2D_injective
   AprenderLean.Core.flatIdx3D_lt
   AprenderLean.Core.slice_elem_lt
+  AprenderLean.Core.fullTiles_mul_add_tailLen
+  AprenderLean.Core.tailLen_lt
+  AprenderLean.Core.fullTiles_le_tileCount
+  AprenderLean.Core.tileCount_mul_ge
+  AprenderLean.Core.fullTile_elem_lt
+  AprenderLean.Core.tail_elem_lt
+  AprenderLean.Core.tile_elem_lt
+  AprenderLean.Core.tileLen_le_tileSize
+  AprenderLean.Core.tile_index_injective
+  AprenderLean.Core.tile2D_flatIdx_lt

@@ -1,4 +1,5 @@
 import AprenderLeanCore.Shape
 import AprenderLeanCore.Quantize
 import AprenderLeanCore.Indexing
+import AprenderLeanCore.Tile
 import AprenderLeanCore.Tactics

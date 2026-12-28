@@ -2,7 +2,7 @@
 # AprenderLean.Core.Indexing
 
 Zero-dependency Lean 4 definitions and kernel-checked theorems for 2D/3D
-row-major flat-index bijections, tile-order coverage, and slice bounds.
+row-major flat-index bounds, 2D div/mod recovery and injectivity, and slice bounds.
 -/
 
 namespace AprenderLean.Core
@@ -59,7 +59,7 @@ theorem flatIdx3D_lt {batch rows cols b r c : Nat}
   have hbr : b * rows + r < batch * rows := flatIdx2D_lt hb hr
   exact flatIdx2D_lt hbr hc
 
-/-- A contiguous slice `[offset, offset + len)` fits inside `total` iff `offset + len ≤ total`. -/
+/-- Every index `i < len` in a contiguous slice `[offset, offset + len)` with `offset + len ≤ total` satisfies `offset + i < total`. -/
 theorem slice_elem_lt {offset len total i : Nat}
     (hfit : offset + len ≤ total) (hi : i < len) :
     offset + i < total := by

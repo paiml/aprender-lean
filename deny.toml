@@ -1,6 +1,6 @@
 # Supply-chain policy for aprender-lean (pmat CB-1701).
 # Lean 4 dependencies are pinned by exact toolchain tag (lean-toolchain) and
-# exact git commit revisions in lakefile.toml + lake-manifest.json.
+# exact git commit revisions in lakefile.lean.
 
 [graph]
 targets = []

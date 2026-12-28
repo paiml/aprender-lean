@@ -4,8 +4,8 @@ import Mathlib.Analysis.Real.Sqrt
 /-!
 # AprenderLean.Math.Attention
 
-Scaled dot-product attention scores, `1 / √d` scaling positivity,
-ALiBi geometric slope schedule, and attention-weight simplex invariants.
+Scaled dot-product attention scores, `√d` positivity,
+ALiBi linear distance bias bounds/symmetry/decay, and attention-weight simplex invariants.
 -/
 
 open Finset

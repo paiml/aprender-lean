@@ -4,8 +4,8 @@ import Mathlib.Analysis.Real.Sqrt
 /-!
 # AprenderLean.Math.Norm
 
-`RMSNorm` and `LayerNorm` definitions with kernel-checked denominator
-positivity (`ε > 0`), scale invariance, and zero-mean centering theorems.
+`RMSNorm` denominator (`rmsDenom`) and `LayerNorm` centering (`centered`) helpers with
+kernel-checked denominator positivity (`ε > 0`), zero-epsilon scale homogeneity, and zero-mean centering theorems.
 -/
 
 open Finset
@@ -62,7 +62,7 @@ theorem centered_mean_zero {n : ℕ} (x : RVec (n + 1)) :
   unfold rvecMean
   rw [centered_sum_zero, zero_div]
 
-/-- RMSNorm with `ε = 0` scales homogeneously by `|c|`. -/
+/-- The RMSNorm denominator (`rmsDenom`) with `ε = 0` scales homogeneously by `|c|`. -/
 theorem rmsDenom_zero_scale {n : ℕ} (c : ℝ) (x : RVec (n + 1)) :
     rmsDenom (fun i => c * x i) 0 = |c| * rmsDenom x 0 := by
   unfold rmsDenom rvecMeanSq RVec.normSq

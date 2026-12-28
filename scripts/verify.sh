@@ -4,7 +4,7 @@
 #   2. 100% coverage gate (theorem->Axioms bijection, macro->example elaboration, def->theorem coverage)
 #      + standalone `Axioms.lean` check (only propext, Classical.choice, Quot.sound)
 #   3. Independent kernel replay (`leanexport` + `leanchecker --silent --from-export`)
-#   4. `con-leche` check + provable README verification (`scripts/verify_readme.sh`)
+#   4. Provable README & hero SVG falsification (`scripts/verify_readme.sh`)
 set -euo pipefail
 
 die() { printf 'verify: error: %s\n' "$*" >&2; exit 1; }
@@ -38,13 +38,19 @@ run_in_dir() {
 
 check_lean_sources() {
   local pkg_dir="$1" pkg_name="$2" count=0 f
+  local -a scan_targets=()
   if [[ ! -d "$pkg_dir" ]]; then die "package directory missing: $pkg_dir"; fi
+  if [[ -f "$pkg_dir/$pkg_name.lean" ]]; then scan_targets+=("$pkg_dir/$pkg_name.lean"); fi
+  if [[ -d "$pkg_dir/$pkg_name" ]]; then scan_targets+=("$pkg_dir/$pkg_name"); fi
+  if [[ "${#scan_targets[@]}" -eq 0 ]]; then
+    die "$pkg_name: anti-vacuity failure: found 0 Lean source files under $pkg_dir/$pkg_name"
+  fi
   while IFS= read -r -d '' f; do
     count=$((count + 1))
     if grep -nE '(^|[^A-Za-z0-9_])(sorry|admit|sorryAx)([^A-Za-z0-9_]|$)' -- "$f" | grep -vE '^[0-9]+:[[:space:]]*--' >/dev/null 2>&1; then
       die "$pkg_name: forbidden escape token (sorry/admit/sorryAx) in $f"
     fi
-  done < <(find "$pkg_dir/$pkg_name" -type f -name '*.lean' -print0 2>/dev/null)
+  done < <(find "${scan_targets[@]}" -type f -name '*.lean' -print0 2>/dev/null)
   if [[ "$count" -eq 0 ]]; then
     die "$pkg_name: anti-vacuity failure: found 0 Lean source files under $pkg_dir/$pkg_name"
   fi
@@ -54,7 +60,13 @@ check_lean_sources() {
 check_coverage() {
   local pkg_dir="$1" pkg_name="$2" axioms_file="$pkg_dir/Axioms.lean"
   local thm_count=0 macro_count=0 def_count=0 thm m d f
+  local -a scan_targets=()
   if [[ ! -f "$axioms_file" ]]; then die "$pkg_name: missing $axioms_file"; fi
+  if [[ -f "$pkg_dir/$pkg_name.lean" ]]; then scan_targets+=("$pkg_dir/$pkg_name.lean"); fi
+  if [[ -d "$pkg_dir/$pkg_name" ]]; then scan_targets+=("$pkg_dir/$pkg_name"); fi
+  if [[ "${#scan_targets[@]}" -eq 0 ]]; then
+    die "$pkg_name: anti-vacuity failure: found 0 Lean source files under $pkg_dir/$pkg_name"
+  fi
 
   # 1. 100% theorem -> Axioms.lean bijection
   while IFS= read -r thm; do
@@ -63,7 +75,7 @@ check_coverage() {
     if ! grep -qE "(^|[[:space:].])${thm}([[:space:]]|$)" -- "$axioms_file"; then
       die "$pkg_name: uncovered theorem (missing from Axioms.lean): $thm"
     fi
-  done < <(find "$pkg_dir/$pkg_name" -type f -name '*.lean' -exec grep -hE '^theorem[[:space:]]+[A-Za-z0-9_.]' {} + 2>/dev/null | awk '{print $2}')
+  done < <(find "${scan_targets[@]}" -type f -name '*.lean' -exec grep -hE '^theorem[[:space:]]+[A-Za-z0-9_.]' {} + 2>/dev/null | awk '{print $2}')
 
   if [[ "$thm_count" -eq 0 ]]; then
     die "$pkg_name: anti-vacuity failure: found 0 theorems under $pkg_dir/$pkg_name"
@@ -78,22 +90,22 @@ check_coverage() {
         die "$pkg_name: uncovered tactic macro (no elaborated example in $f): $m"
       fi
     done < <(grep -E '^macro[[:space:]]+"[A-Za-z0-9_]+"' -- "$f" 2>/dev/null | sed -E 's/^macro[[:space:]]+"([^"]+)".*/\1/')
-  done < <(find "$pkg_dir/$pkg_name" -type f -name '*.lean' 2>/dev/null)
+  done < <(find "${scan_targets[@]}" -type f -name '*.lean' 2>/dev/null)
 
   # 3. 100% public def -> theorem/spec coverage
   while IFS= read -r d; do
     if [[ -z "$d" ]]; then continue; fi
     def_count=$((def_count + 1))
     local short="${d##*.}"
-    if ! find "$pkg_dir/$pkg_name" -type f -name '*.lean' -exec grep -qE "(^|[^A-Za-z0-9_])${short}([^A-Za-z0-9_]|$)" {} + 2>/dev/null; then
+    if ! find "${scan_targets[@]}" -type f -name '*.lean' -exec grep -qE "(^|[^A-Za-z0-9_])${short}([^A-Za-z0-9_]|$)" {} + 2>/dev/null; then
       die "$pkg_name: uncovered definition: $d"
     fi
     local refs
-    refs="$(find "$pkg_dir/$pkg_name" -type f -name '*.lean' -exec grep -hE "(^|[^A-Za-z0-9_])${short}([^A-Za-z0-9_]|$)" {} + 2>/dev/null | grep -vcE '^[[:space:]]*(--|def[[:space:]]|noncomputable[[:space:]]+def[[:space:]])' || true)"
+    refs="$(find "${scan_targets[@]}" -type f -name '*.lean' -exec grep -hE "(^|[^A-Za-z0-9_])${short}([^A-Za-z0-9_]|$)" {} + 2>/dev/null | grep -vcE '^[[:space:]]*(--|def[[:space:]]|noncomputable[[:space:]]+def[[:space:]])' || true)"
     if [[ "${refs:-0}" -eq 0 ]]; then
       die "$pkg_name: uncovered definition (referenced in 0 theorems/proofs): $d"
     fi
-  done < <(find "$pkg_dir/$pkg_name" -type f -name '*.lean' -exec grep -hE '^(noncomputable[[:space:]]+)?def[[:space:]]+[A-Za-z0-9_.]' {} + 2>/dev/null | awk '{if ($1=="noncomputable") print $3; else print $2}')
+  done < <(find "${scan_targets[@]}" -type f -name '*.lean' -exec grep -hE '^(noncomputable[[:space:]]+)?def[[:space:]]+[A-Za-z0-9_.]' {} + 2>/dev/null | awk '{if ($1=="noncomputable") print $3; else print $2}')
 
   printf 'verify: ok %s 100%% coverage (%d/%d theorems in Axioms.lean, %d/%d macros elaborated, %d/%d defs covered)\n' \
     "$pkg_name" "$thm_count" "$thm_count" "$macro_count" "$macro_count" "$def_count" "$def_count"
@@ -120,7 +132,7 @@ verify_package() {
   log="$(mktemp "${TMPDIR:-/tmp}/apl-build-XXXXXX.log")"; _TMP_FILES+=("$log")
   exp_file="$(mktemp "${TMPDIR:-/tmp}/apl-export-XXXXXX.out")"; _TMP_FILES+=("$exp_file")
 
-  printf 'verify: [%s] 1/4 lake build (zero warnings)...\n' "$root_mod"
+  printf 'verify: [%s] 1/3 lake build (zero warnings)...\n' "$root_mod"
   if ! run_in_dir "$pkg_dir" "$lake_bin" build "$root_mod" >"$log" 2>&1; then
     while IFS= read -r line; do printf '%s\n' "$line" >&2; done < "$log"
     die "$root_mod: lake build failed"
@@ -128,13 +140,13 @@ verify_package() {
   check_build_log "$log" "$root_mod"
   printf 'verify: ok [%s] lake build (0 warnings)\n' "$root_mod"
 
-  printf 'verify: [%s] 2/4 Axioms.lean...\n' "$root_mod"
+  printf 'verify: [%s] 2/3 Axioms.lean...\n' "$root_mod"
   if ! run_in_dir "$pkg_dir" "$lake_bin" env lean Axioms.lean; then
     die "$root_mod: Axioms.lean failed"
   fi
   printf 'verify: ok [%s] Axioms.lean\n' "$root_mod"
 
-  printf 'verify: [%s] 3/4 leanexport + leanchecker --from-export...\n' "$root_mod"
+  printf 'verify: [%s] 3/3 leanexport + leanchecker --from-export...\n' "$root_mod"
   if ! run_in_dir "$pkg_dir" "$lake_bin" env leanexport "$root_mod" >"$exp_file"; then
     die "$root_mod: leanexport failed"
   fi
@@ -143,14 +155,6 @@ verify_package() {
     die "$root_mod: leanchecker failed"
   fi
   printf 'verify: ok [%s] leanexport + leanchecker\n' "$root_mod"
-
-  printf 'verify: [%s] 4/4 con-leche...\n' "$root_mod"
-  if run_in_dir "$pkg_dir" "$lake_bin" env which con-leche >/dev/null 2>&1; then
-    run_in_dir "$pkg_dir" "$lake_bin" env con-leche --help >/dev/null 2>&1 || true
-    printf 'verify: ok [%s] con-leche present in toolchain\n' "$root_mod"
-  else
-    printf 'verify: note [%s] con-leche not in toolchain (skipped)\n' "$root_mod"
-  fi
 }
 
 assert_fail() {
@@ -171,7 +175,9 @@ run_self_test() {
   root="$_SELF_TEST_TMP/repo"
   mkdir -p "$root/core/AprenderLeanCore" "$root/math/AprenderLeanMath" "$root/empty/core"
 
+  printf '%s\n' '-- root module' > "$root/core/AprenderLeanCore.lean"
   printf 'def helper (x : Nat) : Nat := x\ntheorem ok (x : Nat) : helper x = x := rfl\nmacro "m_ok" : tactic => `(tactic| trivial)\nexample : True := by m_ok\n' > "$root/core/AprenderLeanCore/A.lean"
+  printf '%s\n' '-- root module' > "$root/math/AprenderLeanMath.lean"
   printf 'theorem ok : True := trivial\n' > "$root/math/AprenderLeanMath/A.lean"
   printf 'apl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
   printf 'apl_axioms_subset\n  AprenderLean.Math.ok\n' > "$root/math/Axioms.lean"
@@ -188,7 +194,6 @@ case "$1" in
       lean) exit 0 ;;
       leanexport) echo "#NS 1 0 AprenderLean" ;;
       leanchecker) [[ -s "$4" ]] ;;
-      which) exit 1 ;;
     esac ;;
 esac
 EOF
@@ -207,6 +212,12 @@ EOF
   assert_fail "forbidden escape token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   rm -f -- "$root/core/AprenderLeanCore/Bad.lean"
 
+  printf 'theorem bad_root : False := sorry\n' > "$root/core/AprenderLeanCore.lean"
+  assert_fail "forbidden escape token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'theorem unpinned_root : True := trivial\n' > "$root/core/AprenderLeanCore.lean"
+  assert_fail "uncovered theorem" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf '%s\n' '-- root module' > "$root/core/AprenderLeanCore.lean"
+
   printf 'theorem unpinned : True := trivial\n' > "$root/core/AprenderLeanCore/Unpinned.lean"
   assert_fail "uncovered theorem" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   rm -f -- "$root/core/AprenderLeanCore/Unpinned.lean"
@@ -222,9 +233,10 @@ EOF
   assert_fail "warnings are forbidden" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_warn"
   assert_fail "Axioms.lean failed" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ax"
   assert_fail "leanchecker failed" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_chk"
+  assert_fail "missing scripts/verify_readme.sh" bash "$0" --root "$root" --core-only --lake "$fake_lake_ok"
 
   bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
-  printf 'verify: self-test ok (10 checks passed)\n'
+  printf 'verify: self-test ok (13 checks passed)\n'
 }
 
 SCRIPT_DIR="$(dirname -- "${BASH_SOURCE[0]}")"
@@ -251,7 +263,10 @@ if [[ "$SELF_TEST" -eq 1 ]]; then run_self_test; exit 0; fi
 if ! command -v "$LAKE_BIN" >/dev/null 2>&1; then die "lake binary not found: $LAKE_BIN"; fi
 if [[ "$MATH_ONLY" -eq 0 ]]; then verify_package "$ROOT/core" "AprenderLeanCore" "$LAKE_BIN"; fi
 if [[ "$CORE_ONLY" -eq 0 ]]; then verify_package "$ROOT/math" "AprenderLeanMath" "$LAKE_BIN"; fi
-if [[ "$SKIP_README" -eq 0 && -f "$ROOT/scripts/verify_readme.sh" ]]; then
+if [[ "$SKIP_README" -eq 0 ]]; then
+  if [[ ! -f "$ROOT/scripts/verify_readme.sh" ]]; then
+    die "missing scripts/verify_readme.sh"
+  fi
   bash "$ROOT/scripts/verify_readme.sh" --root "$ROOT"
 fi
 printf 'verify: ALL GATES PASSED\n'

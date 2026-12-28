@@ -90,7 +90,7 @@ verify_readme() {
     fi
   done < <(find "$root/core/AprenderLeanCore" "$root/math/AprenderLeanMath" -type f -name '*.lean' | sort)
 
-  # 4. Every local markdown link in README.md resolves to an existing file
+  # 4. Every local markdown link (inline, empty-alt image, nested badge, reference def) resolves to an existing file
   local link link_count=0
   while IFS= read -r link; do
     if [[ -z "$link" ]]; then continue; fi
@@ -98,10 +98,45 @@ verify_readme() {
     if [[ ! -e "$root/$link" ]]; then
       die "broken local link in README.md: $link"
     fi
-  done < <(grep -oE '\[[^]]+\]\([^)]+\)' "$readme" | sed -E 's/^\[[^]]+\]\(([^)]+)\)$/\1/' | grep -vE '^(https?://|#)' | sort -u)
+  done < <(
+    awk '
+      /^```/ { in_code = !in_code; next }
+      in_code { next }
+      /^[[:space:]]*\[[^]]+\]:[[:space:]]*/ {
+        line = $0
+        sub(/^[[:space:]]*\[[^]]+\]:[[:space:]]*/, "", line)
+        sub(/[[:space:]].*$/, "", line)
+        gsub(/^<|>$/, "", line)
+        if (line != "") print line
+        next
+      }
+      {
+        s = $0
+        n = length(s)
+        for (i = 1; i <= n; i++) {
+          if (substr(s, i, 2) == "](") {
+            j = i + 2
+            depth = 1
+            while (j <= n && depth > 0) {
+              c = substr(s, j, 1)
+              if (c == "(") depth++
+              else if (c == ")") depth--
+              j++
+            }
+            if (depth == 0) {
+              url = substr(s, i + 2, j - i - 3)
+              sub(/[[:space:]].*$/, "", url)
+              gsub(/^<|>$/, "", url)
+              if (url != "") print url
+            }
+          }
+        }
+      }
+    ' "$readme" | grep -vE '^(https?://|#)' | sed 's/#.*$//' | sort -u
+  )
   if [[ "$link_count" -eq 0 ]]; then die "anti-vacuity failure: 0 local links found in README.md"; fi
 
-  # 5. Lake package names match lakefile.toml
+  # 5. Lake package names match lakefile.lean
   if ! grep -qF -- 'name = "aprender-lean-core"' "$readme"; then
     die "README.md missing Lake package name aprender-lean-core"
   fi
@@ -180,7 +215,27 @@ EOF
   sed -i '/aprender-lean-math/d' "$work/README.md"
   assert_fail "missing Lake package name" bash "$0" --root "$work"
 
-  printf 'verify_readme: self-test ok (7 checks passed)\n'
+  # Mutant 7: broken nested badge target link
+  work="$_SELF_TEST_TMP/m7"; cp -a "$base" "$work"
+  printf '[![Version](https://img.shields.io/badge/v-1-blue)](does/not/exist.toml)\n' >> "$work/README.md"
+  assert_fail "broken local link" bash "$0" --root "$work"
+
+  # Mutant 8: broken empty-alt image link
+  work="$_SELF_TEST_TMP/m8"; cp -a "$base" "$work"
+  printf '![](does/not/exist.svg)\n' >> "$work/README.md"
+  assert_fail "broken local link" bash "$0" --root "$work"
+
+  # Mutant 9: broken nested badge with brackets in alt text
+  work="$_SELF_TEST_TMP/m9"; cp -a "$base" "$work"
+  printf '[![Build [CI]](https://img.shields.io/badge/ci-ok-green)](does/not/exist.yml)\n' >> "$work/README.md"
+  assert_fail "broken local link" bash "$0" --root "$work"
+
+  # Mutant 10: broken reference-style link definition
+  work="$_SELF_TEST_TMP/m10"; cp -a "$base" "$work"
+  printf '[ref-doc]: does/not/exist.md\n' >> "$work/README.md"
+  assert_fail "broken local link" bash "$0" --root "$work"
+
+  printf 'verify_readme: self-test ok (11 checks passed)\n'
 }
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -10,7 +10,7 @@ import Mathlib.Tactic.Positivity
 # AprenderLean.Math.RVec
 
 Finite real vectors (`RVec n := Fin n → ℝ`), reductions (`sum`, `dot`, `normSq`),
-monotonicity/nonnegativity theorems, and reusable Math tactic macros.
+and monotonicity/nonnegativity theorems.
 -/
 
 open Finset

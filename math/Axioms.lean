@@ -73,4 +73,13 @@ apl_axioms_subset
   AprenderLean.Math.clampReal_idempotent
   AprenderLean.Math.abs_sub_round_le_half
   AprenderLean.Math.affine_quant_error_le_half_scale
+  AprenderLean.Math.ropeMat_add
+  AprenderLean.Math.ropeMat_transpose_mul
+  AprenderLean.Math.ropeMat_centralizer
+  AprenderLean.Math.bilinear_gauge_invariant
+  AprenderLean.Math.gaugeCost_ge_two_sqrt
+  AprenderLean.Math.gaugeCost_opt
+  AprenderLean.Math.gaugeCost_mono_right
+  AprenderLean.Math.gaugeCost_anti_left
+  AprenderLean.Math.gaugeCost_clippedOpt_le
   AprenderLean.Math.CslibBridge.run_zero

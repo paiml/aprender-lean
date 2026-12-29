@@ -63,3 +63,37 @@ apl_axioms_subset
   AprenderLean.Core.flatIdx2D_injective
   AprenderLean.Core.flatIdx3D_lt
   AprenderLean.Core.slice_elem_lt
+  AprenderLean.Core.fullTiles_mul_add_tailLen
+  AprenderLean.Core.tailLen_lt
+  AprenderLean.Core.fullTiles_le_tileCount
+  AprenderLean.Core.tileCount_mul_ge
+  AprenderLean.Core.fullTile_elem_lt
+  AprenderLean.Core.tail_elem_lt
+  AprenderLean.Core.tile_elem_lt
+  AprenderLean.Core.tileLen_le_tileSize
+  AprenderLean.Core.tile_index_injective
+  AprenderLean.Core.tile2D_flatIdx_lt
+  AprenderLean.Core.Pretrain.PV001.ofLinear_valid
+  AprenderLean.Core.Pretrain.PV001.toLinear_ofLinear
+  AprenderLean.Core.Pretrain.PV001.ofLinear_toLinear
+  AprenderLean.Core.Pretrain.PV001.resume_equiv_continuous
+  AprenderLean.Core.Pretrain.PV002.no_future_attention
+  AprenderLean.Core.Pretrain.PV002.no_cross_doc_attention
+  AprenderLean.Core.Pretrain.PV002.self_attention_allowed
+  AprenderLean.Core.Pretrain.PV002.future_weight_zero
+  AprenderLean.Core.Pretrain.PV002.cross_doc_weight_zero
+  AprenderLean.Core.Pretrain.PV005.pass_implies_bounds
+  AprenderLean.Core.Pretrain.PV005.nan_always_halts
+  AprenderLean.Core.Pretrain.PV007.writeTemp_preserves
+  AprenderLean.Core.Pretrain.PV007.fsyncTemp_preserves
+  AprenderLean.Core.Pretrain.PV007.crashRecover_preserves
+  AprenderLean.Core.Pretrain.PV007.atomicRename_preserves
+  AprenderLean.Core.AprCode.PV001.airgap_blocks_external
+  AprenderLean.Core.AprCode.PV001.telemetry_always_blocked
+  AprenderLean.Core.AprCode.PV002.drop_triggers_not_consumed
+  AprenderLean.Core.AprCode.PV002.ok_implies_integrity
+  AprenderLean.Core.AprCode.PV004.readonly_eval_immutable
+  AprenderLean.Core.AprCode.PV004.contract_pin_immutable
+  AprenderLean.Core.AprCode.PV004.outside_workspace_blocked
+  AprenderLean.Core.AprCode.PV004.pass_requires_measured_green
+  AprenderLean.Core.AprCode.PV004.unmeasured_never_passes

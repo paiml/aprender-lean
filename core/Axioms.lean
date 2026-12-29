@@ -63,3 +63,12 @@ apl_axioms_subset
   AprenderLean.Core.flatIdx2D_injective
   AprenderLean.Core.flatIdx3D_lt
   AprenderLean.Core.slice_elem_lt
+  AprenderLean.Core.AprCode.PV001.airgap_blocks_external
+  AprenderLean.Core.AprCode.PV001.telemetry_always_blocked
+  AprenderLean.Core.AprCode.PV002.drop_triggers_not_consumed
+  AprenderLean.Core.AprCode.PV002.ok_implies_integrity
+  AprenderLean.Core.AprCode.PV004.readonly_eval_immutable
+  AprenderLean.Core.AprCode.PV004.contract_pin_immutable
+  AprenderLean.Core.AprCode.PV004.outside_workspace_blocked
+  AprenderLean.Core.AprCode.PV004.pass_requires_measured_green
+  AprenderLean.Core.AprCode.PV004.unmeasured_never_passes

@@ -2,3 +2,6 @@ import AprenderLeanCore.Shape
 import AprenderLeanCore.Quantize
 import AprenderLeanCore.Indexing
 import AprenderLeanCore.Tactics
+import AprenderLeanCore.AprCode.AirGapPolicy
+import AprenderLeanCore.AprCode.PromptReceipt
+import AprenderLeanCore.AprCode.SandboxBoundary

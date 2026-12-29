@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml)
 [![Lean](https://img.shields.io/badge/Lean-v4.38.0--rc2-blue)](core/lean-toolchain)
-[![Theorems](https://img.shields.io/badge/theorems-61%20kernel--checked-brightgreen)](scripts/verify.sh)
+[![Theorems](https://img.shields.io/badge/theorems-70%20kernel--checked-brightgreen)](scripts/verify.sh)
 [![Coverage](https://img.shields.io/badge/axiom%20%26%20macro%20coverage-100%25-brightgreen)](scripts/verify.sh)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -18,9 +18,9 @@ Two independent Lake sub-packages in one repository with distinct top-level modu
 
 | Package | Path | Prefix | External Dependencies | Modules | Theorems | Tactic Macros |
 |---|---|---|---|---:|---:|---:|
-| `«aprender-lean-core»` | [core/](core/lakefile.lean) | `AprenderLeanCore` | None (pure Lean 4) | 4 | 25 | 3 |
+| `«aprender-lean-core»` | [core/](core/lakefile.lean) | `AprenderLeanCore` | None (pure Lean 4) | 7 | 34 | 3 |
 | `«aprender-lean-math»` | [math/](math/lakefile.lean) | `AprenderLeanMath` | `core/`, Mathlib 4.38, selective `cslib` | 7 | 36 | 4 |
-| **Total** | | | **Pinned Lean `v4.38.0-rc2`** | **11** | **61** | **7** |
+| **Total** | | | **Pinned Lean `v4.38.0-rc2`** | **14** | **70** | **7** |
 
 ## Verified Module Inventory
 
@@ -32,6 +32,9 @@ Two independent Lake sub-packages in one repository with distinct top-level modu
 | [AprenderLeanCore/Quantize.lean](core/AprenderLeanCore/Quantize.lean) | 7 | `Q4_0`, `Q4_K`, `Q6_K`, `FP8` block/super-block layouts, padded capacity, byte sizes, `clampInt` |
 | [AprenderLeanCore/Indexing.lean](core/AprenderLeanCore/Indexing.lean) | 6 | 2D/3D flat-index bounds, 2D `div`/`mod` recovery and injectivity, slice bounds |
 | [AprenderLeanCore/Tactics.lean](core/AprenderLeanCore/Tactics.lean) | 0 | Zero-Mathlib tactic macros (`apl_ceil_div`, `apl_index_omega`, `apl_bounds`) + kernel-checked `example` smoke tests |
+| [AprenderLeanCore/AprCode/AirGapPolicy.lean](core/AprenderLeanCore/AprCode/AirGapPolicy.lean) | 2 | PV-CODE-001: local air-gap blocks external sockets, telemetry unconditionally blocked |
+| [AprenderLeanCore/AprCode/PromptReceipt.lean](core/AprenderLeanCore/AprCode/PromptReceipt.lean) | 2 | PV-CODE-002: prompt byte-drop detection (`errInputNotConsumed`) and `ok` integrity guarantees |
+| [AprenderLeanCore/AprCode/SandboxBoundary.lean](core/AprenderLeanCore/AprCode/SandboxBoundary.lean) | 5 | PV-CODE-004 & PV-CODE-005: read-only eval/contract immutability, workspace confinement, measured-green pass gate |
 
 ### `math/` (`AprenderLean.Math` — Mathlib 4.38 + selective `cslib`)
 
@@ -82,7 +85,7 @@ import AprenderLeanMath
 | Gate | Requirement | Enforced By |
 |---|---|---|
 | 1. Build & Escape Scan | Zero warnings in `AprenderLean*`, zero `sorry` / `admit` / `sorryAx`, anti-vacuity | `lake build` + `check_lean_sources` |
-| 2. 100% Coverage & Axiom Pin | 100% of theorems (61/61) audited in [core/Axioms.lean](core/Axioms.lean) & [math/Axioms.lean](math/Axioms.lean) against `[propext, Classical.choice, Quot.sound]`; 100% of tactic macros (7/7) elaborated via `example`; 100% of public `def`s covered by theorems | `check_coverage` + `lake env lean Axioms.lean` |
+| 2. 100% Coverage & Axiom Pin | 100% of theorems (70/70) audited in [core/Axioms.lean](core/Axioms.lean) & [math/Axioms.lean](math/Axioms.lean) against `[propext, Classical.choice, Quot.sound]`; 100% of tactic macros (7/7) elaborated via `example`; 100% of public `def`s covered by theorems | `check_coverage` + `lake env lean Axioms.lean` |
 | 3. Independent Kernel Replay | Full export and independent typechecker replay | `leanexport` + `leanchecker --silent --from-export` |
 | 4. Provable Docs | Mechanical README & hero SVG falsification (counts, toolchain, links) | [scripts/verify_readme.sh](scripts/verify_readme.sh) |
 

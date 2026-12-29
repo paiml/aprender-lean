@@ -110,7 +110,7 @@ make lint           # bash -n, shellcheck -S error, bashrs lint
 make comply         # Run project compliance checks (TDG grade A+, supply chain, gate effect)
 ```
 
-See [examples/quickstart/Quickstart.lean](examples/quickstart/Quickstart.lean) for a CI-verified downstream Lake project, [CONTRIBUTING.md](CONTRIBUTING.md) for proof contribution guidelines, and [CITATION.cff](CITATION.cff) for citation metadata.
+See [docs/specifications/APR-LEAN-001.md](docs/specifications/APR-LEAN-001.md) for the reconciled proof library roadmap, [examples/quickstart/Quickstart.lean](examples/quickstart/Quickstart.lean) for a CI-verified downstream Lake project, [CONTRIBUTING.md](CONTRIBUTING.md) for proof contribution guidelines, and [CITATION.cff](CITATION.cff) for citation metadata.
 
 ## License
 

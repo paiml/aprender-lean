@@ -2,3 +2,5 @@ import AprenderLeanCore.Shape
 import AprenderLeanCore.Quantize
 import AprenderLeanCore.Indexing
 import AprenderLeanCore.Tactics
+import AprenderLeanCore.AprPublish.PublishGate
+import AprenderLeanCore.AprPublish.LineagePin

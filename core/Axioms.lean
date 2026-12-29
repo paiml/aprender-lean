@@ -63,3 +63,8 @@ apl_axioms_subset
   AprenderLean.Core.flatIdx2D_injective
   AprenderLean.Core.flatIdx3D_lt
   AprenderLean.Core.slice_elem_lt
+  AprenderLean.Core.AprPublish.PV001.allow_implies_all_gates_green
+  AprenderLean.Core.AprPublish.PV001.failed_pv_blocks_upload
+  AprenderLean.Core.AprPublish.PV001.skipped_tests_block_upload
+  AprenderLean.Core.AprPublish.PV001.unhashed_metric_blocks_upload
+  AprenderLean.Core.AprPublish.PV004.consistent_implies_exact_hash_match

@@ -3,19 +3,15 @@
 ![aprender-lean architecture](docs/hero.svg)
 
 [![CI](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml)
-<<<<<<< HEAD
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://paiml.github.io/aprender-lean/)
 [![Lean](https://img.shields.io/badge/Lean-v4.38.0--rc2-blue)](lean-toolchain)
 [![Theorems](https://img.shields.io/badge/theorems-105%20kernel--checked-brightgreen)](scripts/verify.sh)
-=======
-[![Lean](https://img.shields.io/badge/Lean-v4.38.0--rc2-blue)](lean-toolchain)
-[![Theorems](https://img.shields.io/badge/theorems-81%20kernel--checked-brightgreen)](scripts/verify.sh)
->>>>>>> 8cf28f2 (feat(pkg): add Reservoir-ready root lakefile.toml and migrate math to TOML)
 [![Coverage](https://img.shields.io/badge/axiom%20%26%20macro%20coverage-100%25-brightgreen)](scripts/verify.sh)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Reusable, kernel-checked Lean 4 (`v4.38.0-rc2`) proof library for machine learning, numerical kernels, and systems verification across the Sovereign AI Stack.
 
-Every numeric claim, module name, theorem count, toolchain pin, and local link in this README and in [docs/hero.svg](docs/hero.svg) is mechanically verified against the live repository by [scripts/verify_readme.sh](scripts/verify_readme.sh).
+Every numeric claim, module name, theorem count, toolchain pin, and local link in this README, [docs/hero.svg](docs/hero.svg), and [docs/index.html](docs/index.html) is mechanically verified against the live repository by [scripts/verify_readme.sh](scripts/verify_readme.sh).
 
 ## Architecture
 

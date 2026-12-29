@@ -22,11 +22,13 @@ verify_readme() {
   local root="$1"
   local readme="$root/README.md"
   local hero="$root/docs/hero.svg"
+  local site="$root/docs/index.html"
   local tc_root="$root/lean-toolchain"
   local tc_math="$root/math/lean-toolchain"
 
   if [[ ! -f "$readme" ]]; then die "missing README.md at $readme"; fi
   if [[ ! -f "$hero" ]]; then die "missing hero SVG at $hero"; fi
+  if [[ ! -f "$site" ]]; then die "missing Pages landing page at $site"; fi
   if [[ ! -f "$tc_root" || ! -f "$tc_math" ]]; then die "missing lean-toolchain files"; fi
 
   # 1. Toolchain version parity across root, math/, README.md, and docs/hero.svg
@@ -43,6 +45,9 @@ verify_readme() {
   fi
   if ! grep -qF -- "$tc_ver" "$hero"; then
     die "docs/hero.svg does not cite live toolchain version $tc_ver"
+  fi
+  if ! grep -qF -- "$tc_ver" "$site"; then
+    die "docs/index.html does not cite live toolchain version $tc_ver"
   fi
 
   # 2. Exact module, theorem, and macro counts
@@ -69,6 +74,21 @@ verify_readme() {
   fi
   if ! grep -qF -- "${total_macros} tactic macros" "$hero"; then
     die "docs/hero.svg macro count mismatch (expected '${total_macros} tactic macros')"
+  fi
+  if ! grep -qF -- "${total_thms} theorems" "$site"; then
+    die "docs/index.html theorem count mismatch (expected '${total_thms} theorems')"
+  fi
+  if ! grep -qF -- "${total_mods} modules" "$site"; then
+    die "docs/index.html module count mismatch (expected '${total_mods} modules')"
+  fi
+  if ! grep -qF -- "${total_macros} tactic macros" "$site"; then
+    die "docs/index.html macro count mismatch (expected '${total_macros} tactic macros')"
+  fi
+  if grep -qiE '<script' "$site"; then
+    die "docs/index.html must remain zero-JS (found <script>)"
+  fi
+  if ! grep -qF -- 'src="hero.svg"' "$site"; then
+    die "docs/index.html missing hero.svg embed"
   fi
   if ! grep -qF -- "| **${total_mods}** | **${total_thms}** | **${total_macros}** |" "$readme"; then
     die "README.md architecture totals mismatch (expected ${total_mods} modules, ${total_thms} theorems, ${total_macros} macros)"
@@ -170,6 +190,7 @@ run_self_test() {
   printf 'theorem t1 : True := trivial\nmacro "m1" : tactic => `(tactic| trivial)\n' > "$base/core/AprenderLeanCore/A.lean"
   printf 'theorem t2 : True := trivial\n' > "$base/math/AprenderLeanMath/B.lean"
   printf '<svg>v4.38.0-rc2 2 modules 2 theorems 1 tactic macros</svg>\n' > "$base/docs/hero.svg"
+  printf '<html><img src="hero.svg">v4.38.0-rc2 2 modules 2 theorems 1 tactic macros</html>\n' > "$base/docs/index.html"
   cat > "$base/README.md" <<'EOF'
 # test
 v4.38.0-rc2
@@ -235,7 +256,17 @@ EOF
   printf '[ref-doc]: does/not/exist.md\n' >> "$work/README.md"
   assert_fail "broken local link" bash "$0" --root "$work"
 
-  printf 'verify_readme: self-test ok (11 checks passed)\n'
+  # Mutant 11: stale theorem count in docs/index.html
+  work="$_SELF_TEST_TMP/m11"; cp -a "$base" "$work"
+  sed -i 's/2 theorems/99 theorems/' "$work/docs/index.html"
+  assert_fail "docs/index.html theorem count mismatch" bash "$0" --root "$work"
+
+  # Mutant 12: forbidden <script> tag in docs/index.html
+  work="$_SELF_TEST_TMP/m12"; cp -a "$base" "$work"
+  printf '<script>alert(1)</script>\n' >> "$work/docs/index.html"
+  assert_fail "docs/index.html must remain zero-JS" bash "$0" --root "$work"
+
+  printf 'verify_readme: self-test ok (13 checks passed)\n'
 }
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"

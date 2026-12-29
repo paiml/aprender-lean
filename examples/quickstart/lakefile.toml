@@ -1,0 +1,16 @@
+name = "quickstart"
+reservoir = false
+defaultTargets = ["Quickstart"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "aprender-lean"
+path = "../.."
+
+[[lean_lib]]
+name = "Quickstart"
+roots = ["Quickstart"]
+moreLeanArgs = ["-DwarningAsError=true"]

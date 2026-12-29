@@ -3,7 +3,8 @@
 ![aprender-lean architecture](docs/hero.svg)
 
 [![CI](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml)
-[![Lean](https://img.shields.io/badge/Lean-v4.38.0--rc2-blue)](core/lean-toolchain)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://paiml.github.io/aprender-lean/)
+[![Lean](https://img.shields.io/badge/Lean-v4.38.0--rc2-blue)](lean-toolchain)
 [![Theorems](https://img.shields.io/badge/theorems-95%20kernel--checked-brightgreen)](scripts/verify.sh)
 [![Coverage](https://img.shields.io/badge/axiom%20%26%20macro%20coverage-100%25-brightgreen)](scripts/verify.sh)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -18,8 +19,8 @@ Two independent Lake sub-packages in one repository with distinct top-level modu
 
 | Package | Path | Prefix | External Dependencies | Modules | Theorems | Tactic Macros |
 |---|---|---|---|---:|---:|---:|
-| `«aprender-lean-core»` | [core/](core/lakefile.lean) | `AprenderLeanCore` | None (pure Lean 4) | 12 | 59 | 3 |
-| `«aprender-lean-math»` | [math/](math/lakefile.lean) | `AprenderLeanMath` | `core/`, Mathlib 4.38, selective `cslib` | 7 | 36 | 4 |
+| `«aprender-lean»` | [lakefile.toml](lakefile.toml) (`srcDir = "core"`) | `AprenderLeanCore` | None (pure Lean 4) | 12 | 59 | 3 |
+| `«aprender-lean-math»` | [math/lakefile.toml](math/lakefile.toml) | `AprenderLeanMath` | `aprender-lean`, Mathlib 4.38, selective `cslib` | 7 | 36 | 4 |
 | **Total** | | | **Pinned Lean `v4.38.0-rc2`** | **19** | **95** | **7** |
 
 ## Verified Module Inventory
@@ -55,14 +56,13 @@ Two independent Lake sub-packages in one repository with distinct top-level modu
 
 ## Install
 
-### Depend on `core/` only (zero Mathlib)
+### Depend on `aprender-lean` (Core only, zero Mathlib, Reservoir-ready)
 
 ```toml
 [[require]]
-name = "aprender-lean-core"
+name = "aprender-lean"
 git = "https://github.com/paiml/aprender-lean"
 rev = "main"
-subDir = "core"
 ```
 
 ```lean
@@ -105,6 +105,8 @@ make verify-readme  # Mechanically falsify every claim in README.md and docs/her
 make lint           # bash -n, shellcheck -S error, bashrs lint
 make comply         # Run project compliance checks (TDG grade A+, supply chain, gate effect)
 ```
+
+See [examples/quickstart/Quickstart.lean](examples/quickstart/Quickstart.lean) for a CI-verified downstream Lake project, [CONTRIBUTING.md](CONTRIBUTING.md) for proof contribution guidelines, and [CITATION.cff](CITATION.cff) for citation metadata.
 
 ## License
 

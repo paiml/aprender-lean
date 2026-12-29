@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+title: aprender-lean
+message: "If you use aprender-lean in your research or verification work, please cite it using these metadata."
+type: software
+authors:
+  - name: "PAIML Contributors"
+repository-code: "https://github.com/paiml/aprender-lean"
+url: "https://paiml.github.io/aprender-lean/"
+license: MIT
+keywords:
+  - lean4
+  - mathlib
+  - formal-verification
+  - machine-learning
+  - quantization

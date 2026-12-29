@@ -58,7 +58,7 @@ check_lean_sources() {
 }
 
 check_coverage() {
-  local pkg_dir="$1" pkg_name="$2" axioms_file="$pkg_dir/Axioms.lean"
+  local pkg_dir="$1" pkg_name="$2" axioms_file="$1/Axioms.lean"
   local thm_count=0 macro_count=0 def_count=0 thm m d f
   local -a scan_targets=()
   if [[ ! -f "$axioms_file" ]]; then die "$pkg_name: missing $axioms_file"; fi
@@ -114,8 +114,8 @@ check_coverage() {
 check_build_log() {
   local log="$1" pkg_name="$2"
   if [[ ! -s "$log" ]]; then die "$pkg_name: build log is empty (anti-vacuity)"; fi
-  if grep -E '^warning: AprenderLean' -- "$log" >/dev/null 2>&1; then
-    grep -E '^warning: AprenderLean' -- "$log" >&2
+  if grep -E '^warning: (core/)?AprenderLean' -- "$log" >/dev/null 2>&1; then
+    grep -E '^warning: (core/)?AprenderLean' -- "$log" >&2
     die "$pkg_name: warnings are forbidden in AprenderLean/"
   fi
   if grep -E '^error:' -- "$log" >/dev/null 2>&1; then
@@ -125,9 +125,9 @@ check_build_log() {
 }
 
 verify_package() {
-  local pkg_dir="$1" root_mod="$2" lake_bin="$3" log exp_file
-  check_lean_sources "$pkg_dir" "$root_mod"
-  check_coverage "$pkg_dir" "$root_mod"
+  local pkg_dir="$1" src_dir="$2" root_mod="$3" axioms_rel="$4" lake_bin="$5" log exp_file
+  check_lean_sources "$src_dir" "$root_mod"
+  check_coverage "$src_dir" "$root_mod"
 
   log="$(mktemp "${TMPDIR:-/tmp}/apl-build-XXXXXX.log")"; _TMP_FILES+=("$log")
   exp_file="$(mktemp "${TMPDIR:-/tmp}/apl-export-XXXXXX.out")"; _TMP_FILES+=("$exp_file")
@@ -140,11 +140,11 @@ verify_package() {
   check_build_log "$log" "$root_mod"
   printf 'verify: ok [%s] lake build (0 warnings)\n' "$root_mod"
 
-  printf 'verify: [%s] 2/3 Axioms.lean...\n' "$root_mod"
-  if ! run_in_dir "$pkg_dir" "$lake_bin" env lean Axioms.lean; then
-    die "$root_mod: Axioms.lean failed"
+  printf 'verify: [%s] 2/3 %s...\n' "$root_mod" "$axioms_rel"
+  if ! run_in_dir "$pkg_dir" "$lake_bin" env lean "$axioms_rel"; then
+    die "$root_mod: $axioms_rel failed"
   fi
-  printf 'verify: ok [%s] Axioms.lean\n' "$root_mod"
+  printf 'verify: ok [%s] %s\n' "$root_mod" "$axioms_rel"
 
   printf 'verify: [%s] 3/3 leanexport + leanchecker --from-export...\n' "$root_mod"
   if ! run_in_dir "$pkg_dir" "$lake_bin" env leanexport "$root_mod" >"$exp_file"; then
@@ -198,7 +198,7 @@ case "$1" in
 esac
 EOF
   fake_lake_warn="$_SELF_TEST_TMP/lake-warn"
-  printf '#!/usr/bin/env bash\necho "warning: AprenderLeanCore/A.lean:1:0: unused variable"\n' > "$fake_lake_warn"
+  printf '#!/usr/bin/env bash\necho "warning: core/AprenderLeanCore/A.lean:1:0: unused variable"\n' > "$fake_lake_warn"
   fake_lake_ax="$_SELF_TEST_TMP/lake-ax"
   printf '#!/usr/bin/env bash\ncase "$1" in build) echo "ok" ;; env) [[ "$2" != "lean" ]] ;; esac\n' > "$fake_lake_ax"
   fake_lake_chk="$_SELF_TEST_TMP/lake-chk"
@@ -261,8 +261,8 @@ done
 
 if [[ "$SELF_TEST" -eq 1 ]]; then run_self_test; exit 0; fi
 if ! command -v "$LAKE_BIN" >/dev/null 2>&1; then die "lake binary not found: $LAKE_BIN"; fi
-if [[ "$MATH_ONLY" -eq 0 ]]; then verify_package "$ROOT/core" "AprenderLeanCore" "$LAKE_BIN"; fi
-if [[ "$CORE_ONLY" -eq 0 ]]; then verify_package "$ROOT/math" "AprenderLeanMath" "$LAKE_BIN"; fi
+if [[ "$MATH_ONLY" -eq 0 ]]; then verify_package "$ROOT" "$ROOT/core" "AprenderLeanCore" "core/Axioms.lean" "$LAKE_BIN"; fi
+if [[ "$CORE_ONLY" -eq 0 ]]; then verify_package "$ROOT/math" "$ROOT/math" "AprenderLeanMath" "Axioms.lean" "$LAKE_BIN"; fi
 if [[ "$SKIP_README" -eq 0 ]]; then
   if [[ ! -f "$ROOT/scripts/verify_readme.sh" ]]; then
     die "missing scripts/verify_readme.sh"

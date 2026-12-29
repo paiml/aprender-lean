@@ -1,0 +1,16 @@
+name = "docbuild"
+reservoir = false
+allowNonModules = true
+
+[[require]]
+name = "aprender-lean-math"
+path = "../math"
+
+[[require]]
+name = "doc-gen4"
+git = "https://github.com/leanprover/doc-gen4"
+rev = "d419356b254f443bf2d82e33da6b5b9f09325965"
+
+[[lean_lib]]
+name = "DocBuild"
+roots = ["DocBuild"]

@@ -1,0 +1,16 @@
+name = "aprender-lean"
+version = "0.1.0"
+description = "Kernel-checked Lean 4 proof library for machine learning, numerical kernels, and systems verification"
+keywords = ["lean4", "machine-learning", "formal-verification", "quantization", "tensor"]
+license = "MIT"
+homepage = "https://paiml.github.io/aprender-lean/"
+defaultTargets = ["AprenderLeanCore"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "AprenderLeanCore"
+srcDir = "core"
+roots = ["AprenderLeanCore"]

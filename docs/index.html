@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>aprender-lean — Kernel-Checked Lean 4 Proof Library</title>
+  <style>
+    :root { --bg:#0d1117; --card:#161b22; --bd:#30363d; --fg:#e6edf3; --mut:#8b949e; --grn:#2ea043; --grn2:#7ee787; --pur:#8957e5; --blu:#58a6ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:16px/1.6 system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--fg); }
+    main { max-width:980px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+    .hero { width:100%; height:auto; border-radius:12px; border:1px solid var(--bd); display:block; }
+    .actions { display:flex; flex-wrap:wrap; gap:.75rem; margin:1.25rem 0 1.5rem; }
+    .btn { display:inline-block; padding:.55rem 1rem; border-radius:8px; text-decoration:none; font-weight:600; border:1px solid var(--bd); color:var(--fg); background:var(--card); }
+    .btn.primary { background:var(--grn); border-color:var(--grn); color:#fff; }
+    .btn.math { border-color:var(--pur); color:#d2a8ff; }
+    .stats { display:flex; flex-wrap:wrap; gap:.6rem; font:600 13px/1.4 ui-monospace,monospace; color:var(--grn2); margin:0 0 2rem; }
+    .stats span { background:var(--card); border:1px solid var(--bd); border-radius:6px; padding:.3rem .65rem; }
+    h2 { margin:2rem 0 .75rem; font-size:1.3rem; border-bottom:1px solid var(--bd); padding-bottom:.35rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1rem; }
+    .card { background:var(--card); border:1px solid var(--bd); border-radius:10px; padding:1rem 1.15rem; }
+    .card.core { border-top:3px solid var(--grn); }
+    .card.math { border-top:3px solid var(--pur); }
+    pre { margin:.6rem 0 0; padding:.8rem; background:#090c10; border:1px solid var(--bd); border-radius:8px; overflow-x:auto; font:13px/1.45 ui-monospace,monospace; color:#c9d1d9; }
+    p, li { color:var(--mut); }
+    a { color:var(--blu); }
+    footer { margin-top:3rem; padding-top:1rem; border-top:1px solid var(--bd); font-size:.9rem; color:var(--mut); }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="hero" src="hero.svg" alt="aprender-lean — Kernel-checked Lean 4 proof library for the Sovereign AI Stack">
+    <div class="actions">
+      <a class="btn primary" href="docs/">API Reference (doc-gen4)</a>
+      <a class="btn math" href="docs/AprenderLeanCore.html">AprenderLeanCore Docs</a>
+      <a class="btn math" href="docs/AprenderLeanMath.html">AprenderLeanMath Docs</a>
+      <a class="btn" href="https://github.com/paiml/aprender-lean">GitHub Repository</a>
+    </div>
+    <div class="stats" aria-label="Verified repository metrics">
+      <span>Lean v4.38.0-rc2</span>
+      <span>19 modules</span>
+      <span>95 theorems</span>
+      <span>7 tactic macros</span>
+      <span>0 sorry · 0 warnings</span>
+      <span>100% axiom coverage</span>
+    </div>
+
+    <h2>Install via Lake</h2>
+    <div class="grid">
+      <section class="card core">
+        <h3>Core Only (Zero Mathlib, &lt;2s)</h3>
+        <p>Tensor shapes, quantization layouts, flat/tiled/strided indexing, and zero-Mathlib tactics.</p>
+<pre><code>[[require]]
+name = "aprender-lean"
+git = "https://github.com/paiml/aprender-lean"
+rev = "main"</code></pre>
+      </section>
+      <section class="card math">
+        <h3>Math Package (Mathlib 4.38 + Selective cslib)</h3>
+        <p>Finite real vectors, Softmax, Attention, RMSNorm/LayerNorm, affine rounding, and selective automata.</p>
+<pre><code>[[require]]
+name = "aprender-lean-math"
+git = "https://github.com/paiml/aprender-lean"
+rev = "main"
+subDir = "math"</code></pre>
+      </section>
+    </div>
+
+    <h2>4-Layer Sovereign Verification</h2>
+    <div class="card">
+      <ul>
+        <li><strong>Build &amp; Escape Scan:</strong> Zero compiler warnings in <code>AprenderLean*</code> and zero <code>sorry</code> / <code>admit</code> / <code>sorryAx</code>.</li>
+        <li><strong>100% Axiom &amp; Coverage Gate:</strong> Every theorem is audited in <code>Axioms.lean</code> against <code>[propext, Classical.choice, Quot.sound]</code>, every macro is elaborated, and every public <code>def</code> is theorem-covered.</li>
+        <li><strong>Independent Kernel Replay:</strong> Full <code>leanexport</code> + <code>leanchecker --silent --from-export</code> replay on both packages.</li>
+        <li><strong>Provable Docs:</strong> Every metric, toolchain pin, and link on this page, in <code>README.md</code>, and in <code>hero.svg</code> is mechanically falsified in CI.</li>
+      </ul>
+    </div>
+
+    <footer>
+      MIT License · <a href="https://github.com/paiml/aprender-lean">paiml/aprender-lean</a> · Built for the Sovereign AI Stack.
+    </footer>
+  </main>
+</body>
+</html>

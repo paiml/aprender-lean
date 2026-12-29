@@ -8,3 +8,4 @@ import AprenderLeanCore.Data.LinearCursor
 import AprenderLeanCore.Config.Budget
 import AprenderLeanCore.State.AtomicCommit
 import AprenderLeanCore.Mask.CausalDoc
+import AprenderLeanCore.Kernel.ChunkWindow

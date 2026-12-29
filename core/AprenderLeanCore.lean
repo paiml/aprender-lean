@@ -4,3 +4,4 @@ import AprenderLeanCore.Indexing
 import AprenderLeanCore.Tile
 import AprenderLeanCore.Stride
 import AprenderLeanCore.Tactics
+import AprenderLeanCore.Data.LinearCursor

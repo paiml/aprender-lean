@@ -83,3 +83,8 @@ apl_axioms_subset
   AprenderLean.Core.transposeIdx_injective
   AprenderLean.Core.packedTileIdx_lt
   AprenderLean.Core.packedTileIdx_injective
+  AprenderLean.Core.Data.ofLinear_valid
+  AprenderLean.Core.Data.advance_valid
+  AprenderLean.Core.Data.toLinear_ofLinear
+  AprenderLean.Core.Data.ofLinear_toLinear
+  AprenderLean.Core.Data.resume_equiv_continuous

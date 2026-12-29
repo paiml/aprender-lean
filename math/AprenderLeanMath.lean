@@ -4,4 +4,7 @@ import AprenderLeanMath.Softmax
 import AprenderLeanMath.Attention
 import AprenderLeanMath.Norm
 import AprenderLeanMath.Rounding
+import AprenderLeanMath.Gauge
+import AprenderLeanMath.Hadamard
+import AprenderLeanMath.Descent
 import AprenderLeanMath.CslibBridge

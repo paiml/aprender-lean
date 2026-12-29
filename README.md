@@ -5,7 +5,7 @@
 [![CI](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://paiml.github.io/aprender-lean/)
 [![Lean](https://img.shields.io/badge/Lean-v4.38.0--rc2-blue)](lean-toolchain)
-[![Theorems](https://img.shields.io/badge/theorems-95%20kernel--checked-brightgreen)](scripts/verify.sh)
+[![Theorems](https://img.shields.io/badge/theorems-130%20kernel--checked-brightgreen)](scripts/verify.sh)
 [![Coverage](https://img.shields.io/badge/axiom%20%26%20macro%20coverage-100%25-brightgreen)](scripts/verify.sh)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -19,9 +19,9 @@ Two independent Lake sub-packages in one repository with distinct top-level modu
 
 | Package | Path | Prefix | External Dependencies | Modules | Theorems | Tactic Macros |
 |---|---|---|---|---:|---:|---:|
-| `«aprender-lean»` | [lakefile.toml](lakefile.toml) (`srcDir = "core"`) | `AprenderLeanCore` | None (pure Lean 4) | 12 | 59 | 3 |
-| `«aprender-lean-math»` | [math/lakefile.toml](math/lakefile.toml) | `AprenderLeanMath` | `aprender-lean`, Mathlib 4.38, selective `cslib` | 7 | 36 | 4 |
-| **Total** | | | **Pinned Lean `v4.38.0-rc2`** | **19** | **95** | **7** |
+| `«aprender-lean»` | [lakefile.toml](lakefile.toml) (`srcDir = "core"`) | `AprenderLeanCore` | None (pure Lean 4) | 13 | 69 | 3 |
+| `«aprender-lean-math»` | [math/lakefile.toml](math/lakefile.toml) | `AprenderLeanMath` | `aprender-lean`, Mathlib 4.38, selective `cslib` | 10 | 61 | 4 |
+| **Total** | | | **Pinned Lean `v4.38.0-rc2`** | **23** | **130** | **7** |
 
 ## Verified Module Inventory
 
@@ -33,6 +33,7 @@ Two independent Lake sub-packages in one repository with distinct top-level modu
 | [AprenderLeanCore/Quantize.lean](core/AprenderLeanCore/Quantize.lean) | 7 | `Q4_0`, `Q4_K`, `Q6_K`, `FP8` block/super-block layouts, padded capacity, byte sizes, `clampInt` |
 | [AprenderLeanCore/Indexing.lean](core/AprenderLeanCore/Indexing.lean) | 6 | 2D/3D flat-index bounds, 2D `div`/`mod` recovery and injectivity, slice bounds |
 | [AprenderLeanCore/Tile.lean](core/AprenderLeanCore/Tile.lean) | 10 | Full-block + tail loop partitioning, bounds elision, disjoint tile injectivity, 2D tiled flat-index safety |
+| [AprenderLeanCore/Stride.lean](core/AprenderLeanCore/Stride.lean) | 10 | 1D/2D strided indexing, transpose layouts, packed tile scratch-buffer bounds and disjoint-write injectivity |
 | [AprenderLeanCore/Tactics.lean](core/AprenderLeanCore/Tactics.lean) | 0 | Zero-Mathlib tactic macros (`apl_ceil_div`, `apl_index_omega`, `apl_bounds`) + kernel-checked `example` smoke tests |
 | [AprenderLeanCore/Pretrain/DataDeterminism.lean](core/AprenderLeanCore/Pretrain/DataDeterminism.lean) | 4 | PV-PRETRAIN-001: deterministic cursor bijection (`toLinear`/`ofLinear`) and resume equivalence |
 | [AprenderLeanCore/Pretrain/CausalMaskSoundness.lean](core/AprenderLeanCore/Pretrain/CausalMaskSoundness.lean) | 5 | PV-PRETRAIN-002: causal and document-boundary attention mask soundness (`canAttend`, `maskedWeight`) |
@@ -53,6 +54,9 @@ Two independent Lake sub-packages in one repository with distinct top-level modu
 | [AprenderLeanMath/Norm.lean](math/AprenderLeanMath/Norm.lean) | 6 | `RMSNorm` & `LayerNorm` denominator positivity (`ε > 0`), centering, zero-mean, zero-epsilon `rmsDenom` scale homogeneity |
 | [AprenderLeanMath/Rounding.lean](math/AprenderLeanMath/Rounding.lean) | 6 | `clampReal` bounds & idempotence, nearest-integer rounding error `≤ 1/2`, uniform affine quantization error `≤ s/2` |
 | [AprenderLeanMath/CslibBridge.lean](math/AprenderLeanMath/CslibBridge.lean) | 1 | Selective `Cslib.Automata.DA` loop-state bridge (`DeterministicLoop`, `run_zero`) — never umbrella `import Cslib` |
+| [AprenderLeanMath/Gauge.lean](math/AprenderLeanMath/Gauge.lean) | 9 | 2×2 RoPE centralizer & orthogonality, bilinear gauge invariance, unclipped & clipped FP16 AM-GM scale optimality |
+| [AprenderLeanMath/Hadamard.lean](math/AprenderLeanMath/Hadamard.lean) | 7 | Inductive `±1` Walsh-Hadamard `H_k`, normalized orthonormal `U_k`, Euclidean norm preservation, `ℓ₁ / √2^k` incoherence |
+| [AprenderLeanMath/Descent.lean](math/AprenderLeanMath/Descent.lean) | 9 | 1D quadratic optimal step, 2-block alternating Lyapunov descent, linearized RLVR `E_π[R] - R̄ = η Var_p(R)` |
 
 ## Install
 
@@ -90,7 +94,7 @@ import AprenderLeanMath
 | Gate | Requirement | Enforced By |
 |---|---|---|
 | 1. Build & Escape Scan | Zero warnings in `AprenderLean*`, zero `sorry` / `admit` / `sorryAx`, anti-vacuity | `lake build` + `check_lean_sources` |
-| 2. 100% Coverage & Axiom Pin | 100% of theorems (95/95) audited in [core/Axioms.lean](core/Axioms.lean) & [math/Axioms.lean](math/Axioms.lean) against `[propext, Classical.choice, Quot.sound]`; 100% of tactic macros (7/7) elaborated via `example`; 100% of public `def`s covered by theorems | `check_coverage` + `lake env lean Axioms.lean` |
+| 2. 100% Coverage & Axiom Pin | 100% of theorems (130/130) audited in [core/Axioms.lean](core/Axioms.lean) & [math/Axioms.lean](math/Axioms.lean) against `[propext, Classical.choice, Quot.sound]`; 100% of tactic macros (7/7) elaborated via `example`; 100% of public `def`s covered by theorems | `check_coverage` + `lake env lean Axioms.lean` |
 | 3. Independent Kernel Replay | Full export and independent typechecker replay | `leanexport` + `leanchecker --silent --from-export` |
 | 4. Provable Docs | Mechanical README & hero SVG falsification (counts, toolchain, links) | [scripts/verify_readme.sh](scripts/verify_readme.sh) |
 

@@ -2,6 +2,7 @@ import AprenderLeanCore.Shape
 import AprenderLeanCore.Quantize
 import AprenderLeanCore.Indexing
 import AprenderLeanCore.Tile
+import AprenderLeanCore.Stride
 import AprenderLeanCore.Tactics
 import AprenderLeanCore.Pretrain.DataDeterminism
 import AprenderLeanCore.Pretrain.CausalMaskSoundness

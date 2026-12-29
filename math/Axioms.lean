@@ -82,4 +82,11 @@ apl_axioms_subset
   AprenderLean.Math.gaugeCost_mono_right
   AprenderLean.Math.gaugeCost_anti_left
   AprenderLean.Math.gaugeCost_clippedOpt_le
+  AprenderLean.Math.hadamardMat_entry_sq
+  AprenderLean.Math.hadamardMat_entry_abs
+  AprenderLean.Math.hadamardMat_symm
+  AprenderLean.Math.hadamardMat_mul_self
+  AprenderLean.Math.normHadamardMat_mul_transpose
+  AprenderLean.Math.hadamardApply_normSq
+  AprenderLean.Math.hadamardApply_incoherence
   AprenderLean.Math.CslibBridge.run_zero

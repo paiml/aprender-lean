@@ -1,0 +1,17 @@
+contract_id: PV-RUCHY-ML-001
+module: AprenderLeanCore.Config.Budget
+obligations:
+  - id: budget-bps-append
+    lean_theorem: AprenderLean.Core.Config.bpsSum_append
+  - id: budget-valid-mixture
+    lean_theorem: AprenderLean.Core.Config.validMixture_of_append
+  - id: budget-align-ge
+    lean_theorem: AprenderLean.Core.Config.alignUp_ge
+  - id: budget-align-dvd
+    lean_theorem: AprenderLean.Core.Config.alignUp_dvd
+  - id: budget-align-lt-add
+    lean_theorem: AprenderLean.Core.Config.alignUp_lt_add
+  - id: budget-wsd-le-max
+    lean_theorem: AprenderLean.Core.Config.wsdLrBps_le_max
+  - id: budget-diet-mono
+    lean_theorem: AprenderLean.Core.Config.withinDiet_mono

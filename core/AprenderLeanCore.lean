@@ -11,3 +11,4 @@ import AprenderLeanCore.Pretrain.AtomicCheckpoint
 import AprenderLeanCore.AprCode.AirGapPolicy
 import AprenderLeanCore.AprCode.PromptReceipt
 import AprenderLeanCore.AprCode.SandboxBoundary
+import AprenderLeanCore.Config.Budget

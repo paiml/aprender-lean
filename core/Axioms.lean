@@ -107,3 +107,10 @@ apl_axioms_subset
   AprenderLean.Core.transposeIdx_injective
   AprenderLean.Core.packedTileIdx_lt
   AprenderLean.Core.packedTileIdx_injective
+  AprenderLean.Core.Config.bpsSum_append
+  AprenderLean.Core.Config.validMixture_of_append
+  AprenderLean.Core.Config.alignUp_ge
+  AprenderLean.Core.Config.alignUp_dvd
+  AprenderLean.Core.Config.alignUp_lt_add
+  AprenderLean.Core.Config.wsdLrBps_le_max
+  AprenderLean.Core.Config.withinDiet_mono

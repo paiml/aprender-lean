@@ -126,3 +126,9 @@ apl_axioms_subset
   AprenderLean.Core.Optim.nsCubicNum_le_two_cube
   AprenderLean.Core.Optim.nsCubicNum_ge_linear
   AprenderLean.Core.Optim.nsCubicStep_le_scale
+  AprenderLean.Core.RLVR.gateReward_le_1000
+  AprenderLean.Core.RLVR.gateReward_fail_zero
+  AprenderLean.Core.RLVR.left_gate_fail_zeroes
+  AprenderLean.Core.RLVR.right_gate_fail_zeroes
+  AprenderLean.Core.RLVR.combineGates_comm
+  AprenderLean.Core.RLVR.allGatesPass_false_zeroes

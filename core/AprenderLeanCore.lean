@@ -11,3 +11,4 @@ import AprenderLeanCore.Mask.CausalDoc
 import AprenderLeanCore.Kernel.ChunkWindow
 import AprenderLeanCore.Optim.MuonMup
 import AprenderLeanCore.RLVR.BoundedReward
+import AprenderLeanCore.Security.ReceiptGate

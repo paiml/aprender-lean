@@ -48,9 +48,9 @@
   <!-- Live verified stats bar (mechanically checked by scripts/verify_readme.sh) -->
   <text x="155" y="150" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="bold">2 packages</text>
   <text x="245" y="150" text-anchor="middle" fill="#30363d" font-family="monospace" font-size="12">|</text>
-  <text x="335" y="150" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="bold">23 modules</text>
+  <text x="335" y="150" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="bold">24 modules</text>
   <text x="425" y="150" text-anchor="middle" fill="#30363d" font-family="monospace" font-size="12">|</text>
-  <text x="520" y="150" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="bold">148 theorems</text>
+  <text x="520" y="150" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="bold">154 theorems</text>
   <text x="615" y="150" text-anchor="middle" fill="#30363d" font-family="monospace" font-size="12">|</text>
   <text x="720" y="150" text-anchor="middle" fill="#7ee787" font-family="monospace" font-size="12" font-weight="bold">7 tactic macros</text>
   <text x="825" y="150" text-anchor="middle" fill="#30363d" font-family="monospace" font-size="12">|</text>

@@ -88,3 +88,10 @@ apl_axioms_subset
   AprenderLean.Core.Data.toLinear_ofLinear
   AprenderLean.Core.Data.ofLinear_toLinear
   AprenderLean.Core.Data.resume_equiv_continuous
+  AprenderLean.Core.Config.bpsSum_append
+  AprenderLean.Core.Config.validMixture_of_append
+  AprenderLean.Core.Config.alignUp_ge
+  AprenderLean.Core.Config.alignUp_dvd
+  AprenderLean.Core.Config.alignUp_lt_add
+  AprenderLean.Core.Config.wsdLrBps_le_max
+  AprenderLean.Core.Config.withinDiet_mono

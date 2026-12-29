@@ -63,3 +63,18 @@ apl_axioms_subset
   AprenderLean.Core.flatIdx2D_injective
   AprenderLean.Core.flatIdx3D_lt
   AprenderLean.Core.slice_elem_lt
+  AprenderLean.Core.Pretrain.PV001.ofLinear_valid
+  AprenderLean.Core.Pretrain.PV001.toLinear_ofLinear
+  AprenderLean.Core.Pretrain.PV001.ofLinear_toLinear
+  AprenderLean.Core.Pretrain.PV001.resume_equiv_continuous
+  AprenderLean.Core.Pretrain.PV002.no_future_attention
+  AprenderLean.Core.Pretrain.PV002.no_cross_doc_attention
+  AprenderLean.Core.Pretrain.PV002.self_attention_allowed
+  AprenderLean.Core.Pretrain.PV002.future_weight_zero
+  AprenderLean.Core.Pretrain.PV002.cross_doc_weight_zero
+  AprenderLean.Core.Pretrain.PV005.pass_implies_bounds
+  AprenderLean.Core.Pretrain.PV005.nan_always_halts
+  AprenderLean.Core.Pretrain.PV007.writeTemp_preserves
+  AprenderLean.Core.Pretrain.PV007.fsyncTemp_preserves
+  AprenderLean.Core.Pretrain.PV007.crashRecover_preserves
+  AprenderLean.Core.Pretrain.PV007.atomicRename_preserves

@@ -59,8 +59,11 @@ jobs:
         run: lake exe cache get
       - name: Verify AprenderLeanMath (Mathlib + selective cslib)
         run: bash scripts/verify.sh --math-only --skip-readme
-      - name: Verify provable README and hero SVG claims
-        run: bash scripts/verify_readme.sh
+      - name: Verify provable README, hero SVG, and PV contracts
+        run: |
+          set -euo pipefail
+          bash scripts/verify_readme.sh
+          bash scripts/verify_contracts.sh
       - name: Clean unpacked workspace build artifacts
         if: always()
         run: rm -rf .lake math/.lake examples/quickstart/.lake examples/quickstart/lake-manifest.json
@@ -71,13 +74,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Run shell syntax, self-tests, and README provability checks
+      - name: Run shell syntax, self-tests, and README/contract provability checks
         run: |
-          bash -n scripts/verify.sh scripts/verify_readme.sh
-          shellcheck -S error scripts/verify.sh scripts/verify_readme.sh
+          set -euo pipefail
+          bash -n scripts/verify.sh scripts/verify_readme.sh scripts/verify_contracts.sh
+          shellcheck -S error scripts/verify.sh scripts/verify_readme.sh scripts/verify_contracts.sh
           bash scripts/verify.sh --self-test
           bash scripts/verify_readme.sh --self-test
+          bash scripts/verify_contracts.sh --self-test
           bash scripts/verify_readme.sh
+          bash scripts/verify_contracts.sh
 
   gate:
     name: gate

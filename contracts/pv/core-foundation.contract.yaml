@@ -1,0 +1,13 @@
+contract_id: PV-LEAN-CORE-001
+module: AprenderLeanCore
+obligations:
+  - id: shape-ceil-div
+    lean_theorem: AprenderLean.Core.ceilDiv_mul_ge
+  - id: quant-padded-elems
+    lean_theorem: AprenderLean.Core.paddedElems_ge
+  - id: index-2d-bounds
+    lean_theorem: AprenderLean.Core.flatIdx2D_lt
+  - id: tile-elem-bounds
+    lean_theorem: AprenderLean.Core.tile_elem_lt
+  - id: stride-packed-bounds
+    lean_theorem: AprenderLean.Core.packedTileIdx_lt

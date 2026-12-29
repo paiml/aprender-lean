@@ -25,18 +25,25 @@ verify_readme() {
   local site="$root/docs/index.html"
   local tc_root="$root/lean-toolchain"
   local tc_math="$root/math/lean-toolchain"
+  local tc_docs="$root/docbuild/lean-toolchain"
 
   if [[ ! -f "$readme" ]]; then die "missing README.md at $readme"; fi
   if [[ ! -f "$hero" ]]; then die "missing hero SVG at $hero"; fi
   if [[ ! -f "$site" ]]; then die "missing Pages landing page at $site"; fi
   if [[ ! -f "$tc_root" || ! -f "$tc_math" ]]; then die "missing lean-toolchain files"; fi
 
-  # 1. Toolchain version parity across root, math/, README.md, and docs/hero.svg
-  local root_tc math_tc tc_ver
+  # 1. Toolchain version parity across root, math/, docbuild/, README.md, docs/hero.svg, docs/index.html
+  local root_tc math_tc docs_tc tc_ver
   root_tc="$(tr -d '[:space:]' < "$tc_root")"
   math_tc="$(tr -d '[:space:]' < "$tc_math")"
   if [[ "$root_tc" != "$math_tc" ]]; then
     die "toolchain mismatch between root ($root_tc) and math ($math_tc)"
+  fi
+  if [[ -f "$tc_docs" ]]; then
+    docs_tc="$(tr -d '[:space:]' < "$tc_docs")"
+    if [[ "$root_tc" != "$docs_tc" ]]; then
+      die "toolchain mismatch between root ($root_tc) and docbuild ($docs_tc)"
+    fi
   fi
   tc_ver="${root_tc##*:}"
   if [[ -z "$tc_ver" ]]; then die "empty toolchain version in $tc_root"; fi
@@ -266,7 +273,13 @@ EOF
   printf '<script>alert(1)</script>\n' >> "$work/docs/index.html"
   assert_fail "docs/index.html must remain zero-JS" bash "$0" --root "$work"
 
-  printf 'verify_readme: self-test ok (13 checks passed)\n'
+  # Mutant 13: mismatched docbuild/lean-toolchain
+  work="$_SELF_TEST_TMP/m13"; cp -a "$base" "$work"
+  mkdir -p "$work/docbuild"
+  printf 'leanprover/lean4:v4.29.0-rc4\n' > "$work/docbuild/lean-toolchain"
+  assert_fail "toolchain mismatch between root" bash "$0" --root "$work"
+
+  printf 'verify_readme: self-test ok (14 checks passed)\n'
 }
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"

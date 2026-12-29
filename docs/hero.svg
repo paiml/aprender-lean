@@ -48,9 +48,9 @@
   <!-- Live verified stats bar (mechanically checked by scripts/verify_readme.sh) -->
   <text x="155" y="150" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="bold">2 packages</text>
   <text x="245" y="150" text-anchor="middle" fill="#30363d" font-family="monospace" font-size="12">|</text>
-  <text x="335" y="150" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="bold">14 modules</text>
+  <text x="335" y="150" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="bold">15 modules</text>
   <text x="425" y="150" text-anchor="middle" fill="#30363d" font-family="monospace" font-size="12">|</text>
-  <text x="520" y="150" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="bold">90 theorems</text>
+  <text x="520" y="150" text-anchor="middle" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="bold">97 theorems</text>
   <text x="615" y="150" text-anchor="middle" fill="#30363d" font-family="monospace" font-size="12">|</text>
   <text x="720" y="150" text-anchor="middle" fill="#7ee787" font-family="monospace" font-size="12" font-weight="bold">7 tactic macros</text>
   <text x="825" y="150" text-anchor="middle" fill="#30363d" font-family="monospace" font-size="12">|</text>
@@ -114,8 +114,8 @@
     <text x="820" y="341" fill="#8b949e" font-family="system-ui,-apple-system,sans-serif" font-size="10">≤ s/2, RoPE, AM-GM</text>
 
     <rect x="964" y="306" width="150" height="44" rx="6" fill="#0d1117" fill-opacity="0.55" stroke="#8957e5" stroke-opacity="0.5"/>
-    <text x="974" y="325" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">CslibBridge (1)</text>
-    <text x="974" y="341" fill="#8b949e" font-family="system-ui,-apple-system,sans-serif" font-size="10">selective Cslib DA</text>
+    <text x="974" y="325" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">Hadamard (7) · Cslib</text>
+    <text x="974" y="341" fill="#8b949e" font-family="system-ui,-apple-system,sans-serif" font-size="10">U_k norm, incoherence</text>
   </g>
 
   <!-- 4-Layer Sovereign Verification Pipeline -->

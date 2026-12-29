@@ -1,0 +1,15 @@
+contract_id: PV-PRETRAIN-002
+module: AprenderLeanCore.Mask.CausalDoc
+obligations:
+  - id: mask-iff
+    lean_theorem: AprenderLean.Core.Mask.canAttend_iff
+  - id: mask-no-future
+    lean_theorem: AprenderLean.Core.Mask.canAttend_no_future_leak
+  - id: mask-no-cross-doc
+    lean_theorem: AprenderLean.Core.Mask.canAttend_no_cross_doc
+  - id: mask-refl
+    lean_theorem: AprenderLean.Core.Mask.canAttend_refl
+  - id: mask-trans
+    lean_theorem: AprenderLean.Core.Mask.canAttend_trans
+  - id: mask-antisymm
+    lean_theorem: AprenderLean.Core.Mask.canAttend_antisymm_idx

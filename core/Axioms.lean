@@ -101,3 +101,9 @@ apl_axioms_subset
   AprenderLean.Core.State.rename_requires_verified
   AprenderLean.Core.State.rename_advances_gen
   AprenderLean.Core.State.crashRecover_preserves_gen
+  AprenderLean.Core.Mask.canAttend_iff
+  AprenderLean.Core.Mask.canAttend_no_future_leak
+  AprenderLean.Core.Mask.canAttend_no_cross_doc
+  AprenderLean.Core.Mask.canAttend_refl
+  AprenderLean.Core.Mask.canAttend_trans
+  AprenderLean.Core.Mask.canAttend_antisymm_idx

@@ -73,3 +73,13 @@ apl_axioms_subset
   AprenderLean.Core.tileLen_le_tileSize
   AprenderLean.Core.tile_index_injective
   AprenderLean.Core.tile2D_flatIdx_lt
+  AprenderLean.Core.stridedIdx_zero
+  AprenderLean.Core.stridedIdx_step
+  AprenderLean.Core.stridedIdx_lt
+  AprenderLean.Core.stridedIdx_injective
+  AprenderLean.Core.strided2D_lt
+  AprenderLean.Core.strided2D_injective
+  AprenderLean.Core.transposeIdx_lt
+  AprenderLean.Core.transposeIdx_injective
+  AprenderLean.Core.packedTileIdx_lt
+  AprenderLean.Core.packedTileIdx_injective

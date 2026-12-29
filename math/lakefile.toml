@@ -1,0 +1,27 @@
+name = "aprender-lean-math"
+version = "0.1.0"
+allowNonModules = true
+defaultTargets = ["AprenderLeanMath"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "aprender-lean"
+path = ".."
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "b1ee8bcf24e20512d62217107815a6c0c632dcd4"
+
+[[require]]
+name = "cslib"
+git = "https://github.com/leanprover/cslib.git"
+rev = "2fd7d7788ee10402f3598be5e1a4254e8b5dbee2"
+
+[[lean_lib]]
+name = "AprenderLeanMath"
+roots = ["AprenderLeanMath"]
+globs = ["AprenderLeanMath", "AprenderLeanMath.+"]

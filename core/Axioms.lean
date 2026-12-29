@@ -120,3 +120,9 @@ apl_axioms_subset
   AprenderLean.Core.Kernel.chunkLen_le_max
   AprenderLean.Core.Kernel.advanceChunk_strict_progress
   AprenderLean.Core.Kernel.advanceChunk_no_overshoot
+  AprenderLean.Core.Optim.mup_width_invariant
+  AprenderLean.Core.Optim.nsCubicNum_fixed_point
+  AprenderLean.Core.Optim.nsCubicNum_residual_factor
+  AprenderLean.Core.Optim.nsCubicNum_le_two_cube
+  AprenderLean.Core.Optim.nsCubicNum_ge_linear
+  AprenderLean.Core.Optim.nsCubicStep_le_scale

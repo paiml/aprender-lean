@@ -5,10 +5,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: pages
@@ -17,9 +14,13 @@ concurrency:
 jobs:
   build:
     runs-on: [self-hosted, tier2, docker]
+    permissions:
+      contents: read
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Ensure pinned elan (sha256-verified, flocked)
         env:
           ELAN_VERSION: v4.2.4
@@ -35,6 +36,9 @@ jobs:
               printf '%s  %s\n' "$ELAN_SHA256" "$tgz" | sha256sum -c -
               tar xzf "$tgz" -C "$RUNNER_TEMP"
               "$RUNNER_TEMP/elan-init" -y --no-modify-path --default-toolchain none
+              "$HOME/.elan/bin/elan" --version | grep -qF "${ELAN_VERSION#v}"
+            else
+              "$HOME/.elan/bin/elan" --version | grep -qE '^elan [4-9]\.'
             fi
           ) 9>"$HOME/.elan-install.lock"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
@@ -44,7 +48,7 @@ jobs:
           diff -u lean-toolchain docbuild/lean-toolchain
           cd docbuild
           lake exe cache get
-          DOCGEN_SRC="github" lake build AprenderLeanCore:docs AprenderLeanMath:docs
+          DOCGEN_SRC="github" lake build DocBuild:docs
       - name: Stage Pages artifact with anti-vacuity checks
         run: |
           set -euo pipefail
@@ -53,20 +57,24 @@ jobs:
           cp docs/index.html docs/hero.svg _site/
           cp -a docbuild/.lake/build/doc/. _site/docs/
           : > _site/.nojekyll
-          for f in _site/index.html _site/hero.svg _site/docs/index.html _site/docs/AprenderLeanCore.html _site/docs/AprenderLeanMath.html; do
+          for f in _site/index.html _site/hero.svg _site/docs/index.html _site/docs/navbar.html _site/docs/declarations/declaration-data.bmp _site/docs/AprenderLeanCore.html _site/docs/AprenderLeanMath.html; do
             test -s "$f" || { printf 'pages: missing or empty %s\n' "$f" >&2; exit 1; }
           done
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
       - name: Clean unpacked build artifacts
         if: always()
-        run: rm -rf .lake math/.lake docbuild/.lake _site
+        run: |
+          set -euo pipefail
+          rm -rf .lake math/.lake docbuild/.lake _site
 
   deploy:
     needs: build
     runs-on: [self-hosted, tier2, docker]
+    permissions:
+      pages: write
+      id-token: write
     timeout-minutes: 10
     environment:
       name: github-pages

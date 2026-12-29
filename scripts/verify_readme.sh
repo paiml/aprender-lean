@@ -26,24 +26,29 @@ verify_readme() {
   local tc_root="$root/lean-toolchain"
   local tc_math="$root/math/lean-toolchain"
   local tc_docs="$root/docbuild/lean-toolchain"
+  local tc_qs="$root/examples/quickstart/lean-toolchain"
 
   if [[ ! -f "$readme" ]]; then die "missing README.md at $readme"; fi
   if [[ ! -f "$hero" ]]; then die "missing hero SVG at $hero"; fi
   if [[ ! -f "$site" ]]; then die "missing Pages landing page at $site"; fi
-  if [[ ! -f "$tc_root" || ! -f "$tc_math" ]]; then die "missing lean-toolchain files"; fi
+  if [[ ! -f "$tc_root" || ! -f "$tc_math" || ! -f "$tc_docs" || ! -f "$tc_qs" ]]; then
+    die "missing lean-toolchain files (need root, math/, docbuild/, examples/quickstart/)"
+  fi
 
-  # 1. Toolchain version parity across root, math/, docbuild/, README.md, docs/hero.svg, docs/index.html
-  local root_tc math_tc docs_tc tc_ver
+  # 1. Toolchain version parity across root, math/, docbuild/, examples/quickstart/, README.md, docs/hero.svg, docs/index.html
+  local root_tc math_tc docs_tc qs_tc tc_ver
   root_tc="$(tr -d '[:space:]' < "$tc_root")"
   math_tc="$(tr -d '[:space:]' < "$tc_math")"
+  docs_tc="$(tr -d '[:space:]' < "$tc_docs")"
+  qs_tc="$(tr -d '[:space:]' < "$tc_qs")"
   if [[ "$root_tc" != "$math_tc" ]]; then
     die "toolchain mismatch between root ($root_tc) and math ($math_tc)"
   fi
-  if [[ -f "$tc_docs" ]]; then
-    docs_tc="$(tr -d '[:space:]' < "$tc_docs")"
-    if [[ "$root_tc" != "$docs_tc" ]]; then
-      die "toolchain mismatch between root ($root_tc) and docbuild ($docs_tc)"
-    fi
+  if [[ "$root_tc" != "$docs_tc" ]]; then
+    die "toolchain mismatch between root ($root_tc) and docbuild ($docs_tc)"
+  fi
+  if [[ "$root_tc" != "$qs_tc" ]]; then
+    die "toolchain mismatch between root ($root_tc) and quickstart ($qs_tc)"
   fi
   tc_ver="${root_tc##*:}"
   if [[ -z "$tc_ver" ]]; then die "empty toolchain version in $tc_root"; fi
@@ -73,30 +78,32 @@ verify_readme() {
   math_macros="$( (find "$root/math/AprenderLeanMath" -type f -name '*.lean' -exec grep -hE '^macro[[:space:]]+"' {} + 2>/dev/null || true) | wc -l | tr -d ' ')"
   total_macros=$((core_macros + math_macros))
 
-  if ! grep -qF -- "${total_thms} theorems" "$hero"; then
+  if ! grep -qE -- "(^|[^0-9])${total_thms} theorems" "$hero"; then
     die "docs/hero.svg theorem count mismatch (expected '${total_thms} theorems')"
   fi
-  if ! grep -qF -- "${total_mods} modules" "$hero"; then
+  if ! grep -qE -- "(^|[^0-9])${total_mods} modules" "$hero"; then
     die "docs/hero.svg module count mismatch (expected '${total_mods} modules')"
   fi
-  if ! grep -qF -- "${total_macros} tactic macros" "$hero"; then
+  if ! grep -qE -- "(^|[^0-9])${total_macros} tactic macros" "$hero"; then
     die "docs/hero.svg macro count mismatch (expected '${total_macros} tactic macros')"
   fi
-  if ! grep -qF -- "${total_thms} theorems" "$site"; then
+  if ! grep -qE -- "(^|[^0-9])${total_thms} theorems" "$site"; then
     die "docs/index.html theorem count mismatch (expected '${total_thms} theorems')"
   fi
-  if ! grep -qF -- "${total_mods} modules" "$site"; then
+  if ! grep -qE -- "(^|[^0-9])${total_mods} modules" "$site"; then
     die "docs/index.html module count mismatch (expected '${total_mods} modules')"
   fi
-  if ! grep -qF -- "${total_macros} tactic macros" "$site"; then
+  if ! grep -qE -- "(^|[^0-9])${total_macros} tactic macros" "$site"; then
     die "docs/index.html macro count mismatch (expected '${total_macros} tactic macros')"
   fi
-  if grep -qiE '<script' "$site"; then
-    die "docs/index.html must remain zero-JS (found <script>)"
+  if grep -qiE '<script|\bon[a-z]+[[:space:]]*=|javascript:|<iframe|<object|<embed' "$site"; then
+    die "docs/index.html must remain zero-JS (found active script/handler/embed)"
   fi
-  if ! grep -qF -- 'src="hero.svg"' "$site"; then
-    die "docs/index.html missing hero.svg embed"
-  fi
+  for want_site in 'src="hero.svg"' 'href="docs/"' 'href="docs/AprenderLeanCore.html"' 'href="docs/AprenderLeanMath.html"' '0 sorry' '0 warnings' '100% axiom coverage' 'name = "aprender-lean"' 'name = "aprender-lean-math"'; do
+    if ! grep -qF -- "$want_site" "$site"; then
+      die "docs/index.html missing expected verified claim/link: $want_site"
+    fi
+  done
   if ! grep -qF -- "| **${total_mods}** | **${total_thms}** | **${total_macros}** |" "$readme"; then
     die "README.md architecture totals mismatch (expected ${total_mods} modules, ${total_thms} theorems, ${total_macros} macros)"
   fi
@@ -191,13 +198,15 @@ run_self_test() {
   _SELF_TEST_TMP="$(mktemp -d)"
   if [[ -z "$_SELF_TEST_TMP" || "$_SELF_TEST_TMP" == "/" ]]; then die "mktemp failed"; fi
   base="$_SELF_TEST_TMP/good"
-  mkdir -p "$base/core/AprenderLeanCore" "$base/math/AprenderLeanMath" "$base/docs"
+  mkdir -p "$base/core/AprenderLeanCore" "$base/math/AprenderLeanMath" "$base/docs" "$base/docbuild" "$base/examples/quickstart"
   printf 'leanprover/lean4:v4.38.0-rc2\n' > "$base/lean-toolchain"
   printf 'leanprover/lean4:v4.38.0-rc2\n' > "$base/math/lean-toolchain"
+  printf 'leanprover/lean4:v4.38.0-rc2\n' > "$base/docbuild/lean-toolchain"
+  printf 'leanprover/lean4:v4.38.0-rc2\n' > "$base/examples/quickstart/lean-toolchain"
   printf 'theorem t1 : True := trivial\nmacro "m1" : tactic => `(tactic| trivial)\n' > "$base/core/AprenderLeanCore/A.lean"
   printf 'theorem t2 : True := trivial\n' > "$base/math/AprenderLeanMath/B.lean"
   printf '<svg>v4.38.0-rc2 2 modules 2 theorems 1 tactic macros</svg>\n' > "$base/docs/hero.svg"
-  printf '<html><img src="hero.svg">v4.38.0-rc2 2 modules 2 theorems 1 tactic macros</html>\n' > "$base/docs/index.html"
+  printf '<html><img src="hero.svg"><a href="docs/"></a><a href="docs/AprenderLeanCore.html"></a><a href="docs/AprenderLeanMath.html"></a>v4.38.0-rc2 2 modules 2 theorems 1 tactic macros 0 sorry 0 warnings 100%% axiom coverage name = "aprender-lean" name = "aprender-lean-math"</html>\n' > "$base/docs/index.html"
   cat > "$base/README.md" <<'EOF'
 # test
 v4.38.0-rc2
@@ -275,11 +284,25 @@ EOF
 
   # Mutant 13: mismatched docbuild/lean-toolchain
   work="$_SELF_TEST_TMP/m13"; cp -a "$base" "$work"
-  mkdir -p "$work/docbuild"
   printf 'leanprover/lean4:v4.29.0-rc4\n' > "$work/docbuild/lean-toolchain"
   assert_fail "toolchain mismatch between root" bash "$0" --root "$work"
 
-  printf 'verify_readme: self-test ok (14 checks passed)\n'
+  # Mutant 14: inline event handler in docs/index.html
+  work="$_SELF_TEST_TMP/m14"; cp -a "$base" "$work"
+  printf '<img src="hero.svg" onerror="alert(1)">\n' >> "$work/docs/index.html"
+  assert_fail "docs/index.html must remain zero-JS" bash "$0" --root "$work"
+
+  # Mutant 15: missing docbuild/lean-toolchain (anti-vacuity)
+  work="$_SELF_TEST_TMP/m15"; cp -a "$base" "$work"
+  rm -f -- "$work/docbuild/lean-toolchain"
+  assert_fail "missing lean-toolchain files" bash "$0" --root "$work"
+
+  # Mutant 16: mismatched examples/quickstart/lean-toolchain
+  work="$_SELF_TEST_TMP/m16"; cp -a "$base" "$work"
+  printf 'leanprover/lean4:v4.29.0-rc4\n' > "$work/examples/quickstart/lean-toolchain"
+  assert_fail "toolchain mismatch between root" bash "$0" --root "$work"
+
+  printf 'verify_readme: self-test ok (17 checks passed)\n'
 }
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"

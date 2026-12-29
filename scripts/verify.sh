@@ -114,8 +114,8 @@ check_coverage() {
 check_build_log() {
   local log="$1" pkg_name="$2"
   if [[ ! -s "$log" ]]; then die "$pkg_name: build log is empty (anti-vacuity)"; fi
-  if grep -E '^warning: AprenderLean' -- "$log" >/dev/null 2>&1; then
-    grep -E '^warning: AprenderLean' -- "$log" >&2
+  if grep -E '^warning: (core/)?AprenderLean' -- "$log" >/dev/null 2>&1; then
+    grep -E '^warning: (core/)?AprenderLean' -- "$log" >&2
     die "$pkg_name: warnings are forbidden in AprenderLean/"
   fi
   if grep -E '^error:' -- "$log" >/dev/null 2>&1; then
@@ -142,7 +142,7 @@ verify_package() {
 
   printf 'verify: [%s] 2/3 %s...\n' "$root_mod" "$axioms_rel"
   if ! run_in_dir "$pkg_dir" "$lake_bin" env lean "$axioms_rel"; then
-    die "$root_mod: Axioms.lean failed"
+    die "$root_mod: $axioms_rel failed"
   fi
   printf 'verify: ok [%s] %s\n' "$root_mod" "$axioms_rel"
 
@@ -198,7 +198,7 @@ case "$1" in
 esac
 EOF
   fake_lake_warn="$_SELF_TEST_TMP/lake-warn"
-  printf '#!/usr/bin/env bash\necho "warning: AprenderLeanCore/A.lean:1:0: unused variable"\n' > "$fake_lake_warn"
+  printf '#!/usr/bin/env bash\necho "warning: core/AprenderLeanCore/A.lean:1:0: unused variable"\n' > "$fake_lake_warn"
   fake_lake_ax="$_SELF_TEST_TMP/lake-ax"
   printf '#!/usr/bin/env bash\ncase "$1" in build) echo "ok" ;; env) [[ "$2" != "lean" ]] ;; esac\n' > "$fake_lake_ax"
   fake_lake_chk="$_SELF_TEST_TMP/lake-chk"

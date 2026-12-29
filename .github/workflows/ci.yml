@@ -47,7 +47,13 @@ jobs:
         run: bash scripts/verify.sh --core-only --skip-readme
       - name: Verify downstream quickstart consumer
         working-directory: examples/quickstart
-        run: lake build Quickstart
+        run: |
+          set -euo pipefail
+          if grep -nE '\b(sorry|admit|sorryAx)\b' Quickstart.lean; then
+            printf 'quickstart: forbidden escape token\n' >&2
+            exit 1
+          fi
+          lake build Quickstart
       - name: Fetch Mathlib cache
         working-directory: math
         run: lake exe cache get
@@ -57,7 +63,7 @@ jobs:
         run: bash scripts/verify_readme.sh
       - name: Clean unpacked workspace build artifacts
         if: always()
-        run: rm -rf .lake math/.lake examples/quickstart/.lake
+        run: rm -rf .lake math/.lake examples/quickstart/.lake examples/quickstart/lake-manifest.json
 
   comply:
     if: github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository)

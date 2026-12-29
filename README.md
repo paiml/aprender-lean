@@ -3,6 +3,7 @@
 ![aprender-lean architecture](docs/hero.svg)
 
 [![CI](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://paiml.github.io/aprender-lean/)
 [![Lean](https://img.shields.io/badge/Lean-v4.38.0--rc2-blue)](lean-toolchain)
 [![Theorems](https://img.shields.io/badge/theorems-95%20kernel--checked-brightgreen)](scripts/verify.sh)
 [![Coverage](https://img.shields.io/badge/axiom%20%26%20macro%20coverage-100%25-brightgreen)](scripts/verify.sh)

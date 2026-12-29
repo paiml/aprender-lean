@@ -1,0 +1,19 @@
+contract_id: PV-MATH-001
+module: AprenderLeanCore.Discrete.DiscreteCore
+obligations:
+  - id: discrete-mod-refl
+    lean_theorem: AprenderLean.Core.Discrete.modCongr_refl
+  - id: discrete-mod-add
+    lean_theorem: AprenderLean.Core.Discrete.modCongr_add
+  - id: discrete-mod-mul
+    lean_theorem: AprenderLean.Core.Discrete.modCongr_mul
+  - id: discrete-mod-pow
+    lean_theorem: AprenderLean.Core.Discrete.modCongr_pow
+  - id: discrete-dvd-add
+    lean_theorem: AprenderLean.Core.Discrete.dvd_add_iff_right_of_dvd
+  - id: discrete-gcd-add
+    lean_theorem: AprenderLean.Core.Discrete.gcd_dvd_add
+  - id: discrete-two-tri
+    lean_theorem: AprenderLean.Core.Discrete.two_mul_triSum
+  - id: discrete-tri-succ
+    lean_theorem: AprenderLean.Core.Discrete.triSum_succ

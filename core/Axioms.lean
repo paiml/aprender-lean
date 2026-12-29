@@ -131,3 +131,11 @@ apl_axioms_subset
   AprenderLean.Core.Security.byte_drop_rejects_receipt
   AprenderLean.Core.Security.hash_mismatch_rejects_receipt
   AprenderLean.Core.Security.failed_pv_rejects_receipt
+  AprenderLean.Core.Discrete.modCongr_refl
+  AprenderLean.Core.Discrete.modCongr_add
+  AprenderLean.Core.Discrete.modCongr_mul
+  AprenderLean.Core.Discrete.modCongr_pow
+  AprenderLean.Core.Discrete.dvd_add_iff_right_of_dvd
+  AprenderLean.Core.Discrete.gcd_dvd_add
+  AprenderLean.Core.Discrete.two_mul_triSum
+  AprenderLean.Core.Discrete.triSum_succ

@@ -5,7 +5,7 @@
 [![CI](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://paiml.github.io/aprender-lean/)
 [![Lean](https://img.shields.io/badge/Lean-v4.38.0--rc2-blue)](lean-toolchain)
-[![Theorems](https://img.shields.io/badge/theorems-142%20kernel--checked-brightgreen)](scripts/verify.sh)
+[![Theorems](https://img.shields.io/badge/theorems-148%20kernel--checked-brightgreen)](scripts/verify.sh)
 [![Coverage](https://img.shields.io/badge/axiom%20%26%20macro%20coverage-100%25-brightgreen)](scripts/verify.sh)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -19,9 +19,9 @@ Two independent Lake sub-packages in one repository with distinct top-level modu
 
 | Package | Path | Prefix | External Dependencies | Modules | Theorems | Tactic Macros |
 |---|---|---|---|---:|---:|---:|
-| `«aprender-lean»` | [lakefile.toml](lakefile.toml) (`srcDir = "core"`) | `AprenderLeanCore` | None (pure Lean 4) | 12 | 81 | 3 |
+| `«aprender-lean»` | [lakefile.toml](lakefile.toml) (`srcDir = "core"`) | `AprenderLeanCore` | None (pure Lean 4) | 13 | 87 | 3 |
 | `«aprender-lean-math»` | [math/lakefile.toml](math/lakefile.toml) | `AprenderLeanMath` | `aprender-lean`, Mathlib 4.38, selective `cslib` | 10 | 61 | 4 |
-| **Total** | | | **Pinned Lean `v4.38.0-rc2`** | **22** | **142** | **7** |
+| **Total** | | | **Pinned Lean `v4.38.0-rc2`** | **23** | **148** | **7** |
 
 ## Verified Module Inventory
 
@@ -41,6 +41,7 @@ Two independent Lake sub-packages in one repository with distinct top-level modu
 | [AprenderLeanCore/Mask/CausalDoc.lean](core/AprenderLeanCore/Mask/CausalDoc.lean) | 6 | Causal + document-boundary attention mask zero-leakage, reflexivity, transitivity (`PV-PRETRAIN-002`) |
 | [AprenderLeanCore/Kernel/ChunkWindow.lean](core/AprenderLeanCore/Kernel/ChunkWindow.lean) | 6 | Exact-cover GPU `ExactTileLaunch` bounds/injectivity and streaming `ChunkWindow` progress (`PV-RUCHY-ML-004`, `PV-WAPR-003`) |
 | [AprenderLeanCore/Optim/MuonMup.lean](core/AprenderLeanCore/Optim/MuonMup.lean) | 6 | Pure-core fixed-point μP width-scaling invariance and integer Newton-Schulz contraction bounds (`PV-PRETRAIN-003/004`) |
+| [AprenderLeanCore/RLVR/BoundedReward.lean](core/AprenderLeanCore/RLVR/BoundedReward.lean) | 6 | Universal `[0, 1000]` milli-reward verifier algebra with fail-closed zeroing (`PV-RLVR-001`, `PV-WAPR-005`, `PV-RUCHY-ML-005`) |
 
 ### `math/` (`AprenderLean.Math` — Mathlib 4.38 + selective `cslib`)
 
@@ -93,7 +94,7 @@ import AprenderLeanMath
 | Gate | Requirement | Enforced By |
 |---|---|---|
 | 1. Build & Escape Scan | Zero warnings in `AprenderLean*`, zero `sorry` / `admit` / `sorryAx`, anti-vacuity | `lake build` + `check_lean_sources` |
-| 2. 100% Coverage & Axiom Pin | 100% of theorems (142/142) audited in [core/Axioms.lean](core/Axioms.lean) & [math/Axioms.lean](math/Axioms.lean) against `[propext, Classical.choice, Quot.sound]`; 100% of tactic macros (7/7) elaborated via `example`; 100% of public `def`s covered by theorems | `check_coverage` + `lake env lean Axioms.lean` |
+| 2. 100% Coverage & Axiom Pin | 100% of theorems (148/148) audited in [core/Axioms.lean](core/Axioms.lean) & [math/Axioms.lean](math/Axioms.lean) against `[propext, Classical.choice, Quot.sound]`; 100% of tactic macros (7/7) elaborated via `example`; 100% of public `def`s covered by theorems | `check_coverage` + `lake env lean Axioms.lean` |
 | 3. Independent Kernel Replay | Full export and independent typechecker replay | `leanexport` + `leanchecker --silent --from-export` |
 | 4. Provable Docs | Mechanical README & hero SVG falsification (counts, toolchain, links) | [scripts/verify_readme.sh](scripts/verify_readme.sh) |
 

@@ -1,0 +1,15 @@
+contract_id: PV-PRETRAIN-003
+module: AprenderLeanCore.Optim.MuonMup
+obligations:
+  - id: mup-width-invariant
+    lean_theorem: AprenderLean.Core.Optim.mup_width_invariant
+  - id: muon-ns-fixed-point
+    lean_theorem: AprenderLean.Core.Optim.nsCubicNum_fixed_point
+  - id: muon-ns-residual-factor
+    lean_theorem: AprenderLean.Core.Optim.nsCubicNum_residual_factor
+  - id: muon-ns-le-two-cube
+    lean_theorem: AprenderLean.Core.Optim.nsCubicNum_le_two_cube
+  - id: muon-ns-ge-linear
+    lean_theorem: AprenderLean.Core.Optim.nsCubicNum_ge_linear
+  - id: muon-ns-step-le-scale
+    lean_theorem: AprenderLean.Core.Optim.nsCubicStep_le_scale

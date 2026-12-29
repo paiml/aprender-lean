@@ -95,3 +95,9 @@ apl_axioms_subset
   AprenderLean.Core.Config.alignUp_lt_add
   AprenderLean.Core.Config.wsdLrBps_le_max
   AprenderLean.Core.Config.withinDiet_mono
+  AprenderLean.Core.State.writeTemp_preserves_gen
+  AprenderLean.Core.State.fsync_preserves_gen
+  AprenderLean.Core.State.verify_preserves_gen
+  AprenderLean.Core.State.rename_requires_verified
+  AprenderLean.Core.State.rename_advances_gen
+  AprenderLean.Core.State.crashRecover_preserves_gen

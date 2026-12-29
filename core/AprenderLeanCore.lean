@@ -6,3 +6,4 @@ import AprenderLeanCore.Stride
 import AprenderLeanCore.Tactics
 import AprenderLeanCore.Data.LinearCursor
 import AprenderLeanCore.Config.Budget
+import AprenderLeanCore.State.AtomicCommit

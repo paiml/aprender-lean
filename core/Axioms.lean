@@ -114,3 +114,9 @@ apl_axioms_subset
   AprenderLean.Core.Config.alignUp_lt_add
   AprenderLean.Core.Config.wsdLrBps_le_max
   AprenderLean.Core.Config.withinDiet_mono
+  AprenderLean.Core.Kernel.flatThreadIndex_in_bounds
+  AprenderLean.Core.Kernel.flatThreadIndex_injective
+  AprenderLean.Core.Kernel.chunkEnd_le_total
+  AprenderLean.Core.Kernel.chunkLen_le_max
+  AprenderLean.Core.Kernel.advanceChunk_strict_progress
+  AprenderLean.Core.Kernel.advanceChunk_no_overshoot

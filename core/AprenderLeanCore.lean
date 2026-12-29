@@ -12,3 +12,4 @@ import AprenderLeanCore.AprCode.AirGapPolicy
 import AprenderLeanCore.AprCode.PromptReceipt
 import AprenderLeanCore.AprCode.SandboxBoundary
 import AprenderLeanCore.Config.Budget
+import AprenderLeanCore.Kernel.ChunkWindow

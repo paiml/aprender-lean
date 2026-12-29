@@ -22,22 +22,22 @@ verify_readme() {
   local root="$1"
   local readme="$root/README.md"
   local hero="$root/docs/hero.svg"
-  local tc_core="$root/core/lean-toolchain"
+  local tc_root="$root/lean-toolchain"
   local tc_math="$root/math/lean-toolchain"
 
   if [[ ! -f "$readme" ]]; then die "missing README.md at $readme"; fi
   if [[ ! -f "$hero" ]]; then die "missing hero SVG at $hero"; fi
-  if [[ ! -f "$tc_core" || ! -f "$tc_math" ]]; then die "missing lean-toolchain files"; fi
+  if [[ ! -f "$tc_root" || ! -f "$tc_math" ]]; then die "missing lean-toolchain files"; fi
 
-  # 1. Toolchain version parity across core/, math/, README.md, and docs/hero.svg
-  local core_tc math_tc tc_ver
-  core_tc="$(tr -d '[:space:]' < "$tc_core")"
+  # 1. Toolchain version parity across root, math/, README.md, and docs/hero.svg
+  local root_tc math_tc tc_ver
+  root_tc="$(tr -d '[:space:]' < "$tc_root")"
   math_tc="$(tr -d '[:space:]' < "$tc_math")"
-  if [[ "$core_tc" != "$math_tc" ]]; then
-    die "toolchain mismatch between core ($core_tc) and math ($math_tc)"
+  if [[ "$root_tc" != "$math_tc" ]]; then
+    die "toolchain mismatch between root ($root_tc) and math ($math_tc)"
   fi
-  tc_ver="${core_tc##*:}"
-  if [[ -z "$tc_ver" ]]; then die "empty toolchain version in $tc_core"; fi
+  tc_ver="${root_tc##*:}"
+  if [[ -z "$tc_ver" ]]; then die "empty toolchain version in $tc_root"; fi
   if ! grep -qF -- "$tc_ver" "$readme"; then
     die "README.md does not cite live toolchain version $tc_ver"
   fi
@@ -136,9 +136,9 @@ verify_readme() {
   )
   if [[ "$link_count" -eq 0 ]]; then die "anti-vacuity failure: 0 local links found in README.md"; fi
 
-  # 5. Lake package names match lakefile.lean
-  if ! grep -qF -- 'name = "aprender-lean-core"' "$readme"; then
-    die "README.md missing Lake package name aprender-lean-core"
+  # 5. Lake package names match lakefile.toml
+  if ! grep -qF -- 'name = "aprender-lean"' "$readme"; then
+    die "README.md missing Lake package name aprender-lean"
   fi
   if ! grep -qF -- 'name = "aprender-lean-math"' "$readme"; then
     die "README.md missing Lake package name aprender-lean-math"
@@ -165,7 +165,7 @@ run_self_test() {
   if [[ -z "$_SELF_TEST_TMP" || "$_SELF_TEST_TMP" == "/" ]]; then die "mktemp failed"; fi
   base="$_SELF_TEST_TMP/good"
   mkdir -p "$base/core/AprenderLeanCore" "$base/math/AprenderLeanMath" "$base/docs"
-  printf 'leanprover/lean4:v4.38.0-rc2\n' > "$base/core/lean-toolchain"
+  printf 'leanprover/lean4:v4.38.0-rc2\n' > "$base/lean-toolchain"
   printf 'leanprover/lean4:v4.38.0-rc2\n' > "$base/math/lean-toolchain"
   printf 'theorem t1 : True := trivial\nmacro "m1" : tactic => `(tactic| trivial)\n' > "$base/core/AprenderLeanCore/A.lean"
   printf 'theorem t2 : True := trivial\n' > "$base/math/AprenderLeanMath/B.lean"
@@ -178,7 +178,7 @@ v4.38.0-rc2
 | [A](core/AprenderLeanCore/A.lean) | 1 | ok |
 | [B](math/AprenderLeanMath/B.lean) | 1 | ok |
 (2/2) (1/1)
-name = "aprender-lean-core"
+name = "aprender-lean"
 name = "aprender-lean-math"
 EOF
 

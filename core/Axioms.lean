@@ -157,3 +157,21 @@ apl_axioms_subset
   AprenderLean.Core.Speech.unverified_fixture_zero_reward
   AprenderLean.Core.Speech.checkEdgeBudget_iff
   AprenderLean.Core.Speech.any_alloc_rejected
+  AprenderLean.Core.Data.ofLinear_valid
+  AprenderLean.Core.Data.advance_valid
+  AprenderLean.Core.Data.toLinear_ofLinear
+  AprenderLean.Core.Data.ofLinear_toLinear
+  AprenderLean.Core.Data.resume_equiv_continuous
+  AprenderLean.Core.Config.bpsSum_append
+  AprenderLean.Core.Config.validMixture_of_append
+  AprenderLean.Core.Config.alignUp_ge
+  AprenderLean.Core.Config.alignUp_dvd
+  AprenderLean.Core.Config.alignUp_lt_add
+  AprenderLean.Core.Config.wsdLrBps_le_max
+  AprenderLean.Core.Config.withinDiet_mono
+  AprenderLean.Core.State.writeTemp_preserves_gen
+  AprenderLean.Core.State.fsync_preserves_gen
+  AprenderLean.Core.State.verify_preserves_gen
+  AprenderLean.Core.State.rename_requires_verified
+  AprenderLean.Core.State.rename_advances_gen
+  AprenderLean.Core.State.crashRecover_preserves_gen

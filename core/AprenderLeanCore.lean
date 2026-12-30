@@ -18,3 +18,6 @@ import AprenderLeanCore.Speech.LoraAdapter
 import AprenderLeanCore.Speech.ReleaseGate
 import AprenderLeanCore.Speech.SilenceHallucinationReward
 import AprenderLeanCore.Speech.ZeroAllocBudget
+import AprenderLeanCore.Data.LinearCursor
+import AprenderLeanCore.Config.Budget
+import AprenderLeanCore.State.AtomicCommit

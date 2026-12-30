@@ -5,7 +5,7 @@
 [![CI](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://paiml.github.io/aprender-lean/)
 [![Lean](https://img.shields.io/badge/Lean-v4.38.0--rc2-blue)](lean-toolchain)
-[![Theorems](https://img.shields.io/badge/theorems-180%20kernel--checked-brightgreen)](scripts/verify.sh)
+[![Theorems](https://img.shields.io/badge/theorems-198%20kernel--checked-brightgreen)](scripts/verify.sh)
 [![Coverage](https://img.shields.io/badge/axiom%20%26%20macro%20coverage-100%25-brightgreen)](scripts/verify.sh)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -19,9 +19,9 @@ Two independent Lake sub-packages in one repository with distinct top-level modu
 
 | Package | Path | Prefix | External Dependencies | Modules | Theorems | Tactic Macros |
 |---|---|---|---|---:|---:|---:|
-| `«aprender-lean»` | [lakefile.toml](lakefile.toml) (`srcDir = "core"`) | `AprenderLeanCore` | None (pure Lean 4) | 20 | 119 | 3 |
+| `«aprender-lean»` | [lakefile.toml](lakefile.toml) (`srcDir = "core"`) | `AprenderLeanCore` | None (pure Lean 4) | 23 | 137 | 3 |
 | `«aprender-lean-math»` | [math/lakefile.toml](math/lakefile.toml) | `AprenderLeanMath` | `aprender-lean`, Mathlib 4.38, selective `cslib` | 10 | 61 | 4 |
-| **Total** | | | **Pinned Lean `v4.38.0-rc2`** | **30** | **180** | **7** |
+| **Total** | | | **Pinned Lean `v4.38.0-rc2`** | **33** | **198** | **7** |
 
 ## Verified Module Inventory
 
@@ -49,6 +49,9 @@ Two independent Lake sub-packages in one repository with distinct top-level modu
 | [AprenderLeanCore/Speech/SilenceHallucinationReward.lean](core/AprenderLeanCore/Speech/SilenceHallucinationReward.lean) | 3 | Deterministic ASR RLVR reward bounds (`[0, 1000]`), silence-hallucination zeroing, and unverified-fixture anti-skip |
 | [AprenderLeanCore/Speech/TdtDecode.lean](core/AprenderLeanCore/Speech/TdtDecode.lean) | 5 | Token-and-Duration Transducer (TDT) greedy decoding bounds, blank progress, and strict termination measure |
 | [AprenderLeanCore/Speech/ZeroAllocBudget.lean](core/AprenderLeanCore/Speech/ZeroAllocBudget.lean) | 2 | Steady-state WASM edge budget gate (`0` post-warmup allocs, linear memory bound, `TTFT ≤ 250 ms`) |
+| [AprenderLeanCore/Data/LinearCursor.lean](core/AprenderLeanCore/Data/LinearCursor.lean) | 5 | Generalized `(epoch, shard, offset) ↔ Nat` shard cursor bijection and continuous resume equivalence (`PV-PRETRAIN-001`) |
+| [AprenderLeanCore/Config/Budget.lean](core/AprenderLeanCore/Config/Budget.lean) | 7 | Basis-point (`10000`) mixture conservation, `alignUp` divisibility & overshoot bounds, WSD LR cap, and diet monotonicity (`PV-RUCHY-ML-001/002`) |
+| [AprenderLeanCore/State/AtomicCommit.lean](core/AprenderLeanCore/State/AtomicCommit.lean) | 6 | Crash-safe `idle → tempWritten → fsynced → verified → committed` checkpoint commit FSM (`PV-PRETRAIN-007`) |
 
 ### `math/` (`AprenderLean.Math` — Mathlib 4.38 + selective `cslib`)
 
@@ -101,7 +104,7 @@ import AprenderLeanMath
 | Gate | Requirement | Enforced By |
 |---|---|---|
 | 1. Build & Escape Scan | Zero warnings in `AprenderLean*`, zero `sorry` / `admit` / `sorryAx`, anti-vacuity | `lake build` + `check_lean_sources` |
-| 2. 100% Coverage & Axiom Pin | 100% of theorems (180/180) audited in [core/Axioms.lean](core/Axioms.lean) & [math/Axioms.lean](math/Axioms.lean) against `[propext, Classical.choice, Quot.sound]`; 100% of tactic macros (7/7) elaborated via `example`; 100% of public `def`s covered by theorems | `check_coverage` + `lake env lean Axioms.lean` |
+| 2. 100% Coverage & Axiom Pin | 100% of theorems (198/198) audited in [core/Axioms.lean](core/Axioms.lean) & [math/Axioms.lean](math/Axioms.lean) against `[propext, Classical.choice, Quot.sound]`; 100% of tactic macros (7/7) elaborated via `example`; 100% of public `def`s covered by theorems | `check_coverage` + `lake env lean Axioms.lean` |
 | 3. Independent Kernel Replay | Full export and independent typechecker replay | `leanexport` + `leanchecker --silent --from-export` |
 | 4. Provable Docs | Mechanical README & hero SVG falsification (counts, toolchain, links) | [scripts/verify_readme.sh](scripts/verify_readme.sh) |
 

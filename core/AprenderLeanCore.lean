@@ -27,3 +27,6 @@ import AprenderLeanCore.Optim.MuonMup
 import AprenderLeanCore.RLVR.BoundedReward
 import AprenderLeanCore.Security.ReceiptGate
 import AprenderLeanCore.Discrete.DiscreteCore
+import AprenderLeanCore.KV.PagedCache
+import AprenderLeanCore.Format.GgufLayout
+import AprenderLeanCore.Batch.ContinuousBatch

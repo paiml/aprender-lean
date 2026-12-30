@@ -152,3 +152,8 @@ apl_axioms_subset
   AprenderLean.Core.Speech.tdt_blank_strict_progress
   AprenderLean.Core.Speech.tdt_step_sym_lt_maxSym
   AprenderLean.Core.Speech.tdt_measure_decreases
+  AprenderLean.Core.Speech.reward_bounded
+  AprenderLean.Core.Speech.silence_hallucination_zero_reward
+  AprenderLean.Core.Speech.unverified_fixture_zero_reward
+  AprenderLean.Core.Speech.checkEdgeBudget_iff
+  AprenderLean.Core.Speech.any_alloc_rejected

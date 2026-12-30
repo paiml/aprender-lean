@@ -16,3 +16,5 @@ import AprenderLeanCore.Speech.MonotonicDtw
 import AprenderLeanCore.Speech.ChunkCursor
 import AprenderLeanCore.Speech.LoraAdapter
 import AprenderLeanCore.Speech.ReleaseGate
+import AprenderLeanCore.Speech.SilenceHallucinationReward
+import AprenderLeanCore.Speech.ZeroAllocBudget

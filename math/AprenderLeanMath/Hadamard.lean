@@ -31,6 +31,16 @@ noncomputable def normHadamardMat (k : ℕ) : Matrix (Fin (2 ^ k)) (Fin (2 ^ k))
 noncomputable def hadamardApply (k : ℕ) (x : RVec (2 ^ k)) : RVec (2 ^ k) :=
   fun i => ∑ j : Fin (2 ^ k), normHadamardMat k i j * x j
 
+private theorem sum_range_two_mul (g : ℕ → ℝ) (n : ℕ) :
+    ∑ m ∈ Finset.range (2 * n), g m =
+      ∑ m ∈ Finset.range n, (g (2 * m) + g (2 * m + 1)) := by
+  induction n with
+  | zero => simp
+  | succ m ih =>
+    rw [Nat.mul_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_succ, ih]
+    ring
+
 private theorem sum_fin_two_pow_succ {k : ℕ} (f : Fin (2 ^ (k + 1)) → ℝ) :
     ∑ r : Fin (2 ^ (k + 1)), f r =
       ∑ q : Fin (2 ^ k), (f ⟨2 * q.val, by have := q.isLt; omega⟩ +
@@ -46,10 +56,7 @@ private theorem sum_fin_two_pow_succ {k : ℕ} (f : Fin (2 ^ (k + 1)) → ℝ) :
     have h0 : 2 * q.val < 2 ^ (k + 1) := by have := q.isLt; omega
     have h1' : 2 * q.val + 1 < 2 ^ (k + 1) := by have := q.isLt; omega
     simp [g, h0, h1']
-  rw [h1, h2, show 2 ^ (k + 1) = 2 * 2 ^ k by ring]
-  induction (2 ^ k) with
-  | zero => simp
-  | succ m ih => rw [Nat.mul_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, ih]; ring
+  rw [h1, h2, show 2 ^ (k + 1) = 2 * 2 ^ k by ring, sum_range_two_mul]
 
 /-- Every entry of `H_k` satisfies `(H_k i j)^2 = 1`. -/
 theorem hadamardMat_entry_sq (k : ℕ) (i j : Fin (2 ^ k)) : (hadamardMat k i j) ^ 2 = 1 := by

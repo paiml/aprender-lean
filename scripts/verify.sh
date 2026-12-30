@@ -55,6 +55,7 @@ check_core_imports() {
         }
       }
       gsub(/«/, " «", out)
+      gsub(/»/, "» ", out)
       n = split(out, toks, /[[:space:]]+/)
       for (k = 1; k <= n; k++) {
         t = toks[k]
@@ -293,6 +294,8 @@ EOF
   assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   printf 'import all Cslib.Automata.DA\n' > "$root/core/AprenderLeanCore/Bad.lean"
   assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'import «Init»import Mathlib.Data.Real.Basic\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   rm -f -- "$root/core/AprenderLeanCore/Bad.lean"
 
   printf 'theorem bad_root : False := sorry\n' > "$root/core/AprenderLeanCore.lean"
@@ -322,7 +325,7 @@ EOF
 
   printf '%s\n' '-- import Mathlib.Data.Real.Basic' '/- /- nested -/ import Cslib.Foo -/' >> "$root/core/AprenderLeanCore/A.lean"
   env -u MAX_CORE_MS bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
-  printf 'verify: self-test ok (22 checks passed)\n'
+  printf 'verify: self-test ok (23 checks passed)\n'
 }
 
 SCRIPT_DIR="$(dirname -- "${BASH_SOURCE[0]}")"

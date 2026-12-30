@@ -11,3 +11,8 @@ import AprenderLeanCore.Pretrain.AtomicCheckpoint
 import AprenderLeanCore.AprCode.AirGapPolicy
 import AprenderLeanCore.AprCode.PromptReceipt
 import AprenderLeanCore.AprCode.SandboxBoundary
+import AprenderLeanCore.Speech.TdtDecode
+import AprenderLeanCore.Speech.MonotonicDtw
+import AprenderLeanCore.Speech.ChunkCursor
+import AprenderLeanCore.Speech.LoraAdapter
+import AprenderLeanCore.Speech.ReleaseGate

@@ -6,19 +6,19 @@ comply:
   checks:
     cb-050: { enabled: true, severity: critical }
     cb-060: { enabled: true, severity: error }
+    # Pure Lean 4 repository (no Cargo.toml / Rust crate dependencies;
+    # toolchain and deps pinned via lean-toolchain and lake-manifest.json).
+    cb-1701: { enabled: false }
   # Global thresholds
   thresholds:
     coverage: 85.0
     complexity: 20
     dead_code_pct: 5.0
   # Suppression rules for false positives
-  # suppressions:
-  #   - rules: ["CB-954"]
-  #     reason: "max_tokens is an LLM parameter, not a secret"
-  #   - rules: ["CB-501"]
-  #     files: ["examples/**"]
-  #     reason: "Examples use unwrap for brevity"
-  #     expires: "2026-12-31"
+  suppressions:
+    - rules: ["CB-954"]
+      files: [".github/workflows/pages.yml"]
+      reason: "persist-credentials: false is an actions/checkout security boolean, not a plaintext secret"
 
 quality:
   tdg_enabled: true

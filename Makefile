@@ -1,3 +1,6 @@
+.SUFFIXES:
+.DELETE_ON_ERROR:
+
 .PHONY: verify verify-core verify-math verify-readme self-test lint comply
 
 verify:

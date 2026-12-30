@@ -54,8 +54,8 @@ theorem silence_hallucination_zero_reward (r : AsrEvalResult)
   unfold scoreAsrRlvr
   have hne : r.emittedTokens ≠ 0 := Nat.ne_of_gt hTok
   cases hFix : r.fixtureVerified with
-  | false => simp [hFix]
-  | true => simp [hFix, hSil, hne]
+  | false => simp
+  | true => simp [hSil, hne]
 
 /-- Missing or unverified fixtures never produce a vacuous pass or non-zero reward. -/
 theorem unverified_fixture_zero_reward (r : AsrEvalResult)

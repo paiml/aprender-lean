@@ -126,5 +126,125 @@ theorem dp_le_pathCost (C : Nat → Nat → Int) (p : Nat → Nat) :
     simp only [dp, pathCost]
     omega
 
+/-- Backtracked monotonic path for tokens `0..T` ending at frame `endF`. -/
+def backtrack (C : Nat → Nat → Int) : Nat → Nat → Nat → Nat
+  | 0, endF, _ => endF
+  | T + 1, endF, t =>
+    if t ≤ T then backtrack C T (prefixArgmin (dp C T) endF) t else endF
+
+theorem backtrack_end (C : Nat → Nat → Int) :
+    ∀ T endF, backtrack C T endF T = endF
+  | 0, _ => rfl
+  | T + 1, endF => by
+    simp only [backtrack]
+    have hnot : ¬(T + 1 ≤ T) := by omega
+    simp [hnot]
+
+theorem backtrack_le_end (C : Nat → Nat → Int) :
+    ∀ T endF t, t ≤ T → backtrack C T endF t ≤ endF
+  | 0, endF, _, _ => Nat.le_refl endF
+  | T + 1, endF, t, _ => by
+    simp only [backtrack]
+    split
+    · rename_i hle
+      exact Nat.le_trans
+        (backtrack_le_end C T (prefixArgmin (dp C T) endF) t hle)
+        (prefixArgmin_le (dp C T) endF)
+    · exact Nat.le_refl endF
+
+theorem backtrack_monotonic (C : Nat → Nat → Int) :
+    ∀ T endF, MonotonicUpTo (backtrack C T endF) T
+  | 0, _, _, ht => by omega
+  | T + 1, endF, t, ht => by
+    have hle : t ≤ T := by omega
+    simp only [backtrack, hle, ↓reduceIte]
+    split
+    · rename_i hle2
+      have hlt : t < T := by omega
+      exact backtrack_monotonic C T (prefixArgmin (dp C T) endF) t hlt
+    · exact Nat.le_trans
+        (backtrack_le_end C T (prefixArgmin (dp C T) endF) t hle)
+        (prefixArgmin_le (dp C T) endF)
+
+theorem backtrack_cost (C : Nat → Nat → Int) :
+    ∀ T endF, pathCost C (backtrack C T endF) T = dp C T endF
+  | 0, _ => rfl
+  | T + 1, endF => by
+    simp only [pathCost, dp]
+    rw [backtrack_end]
+    have hcongr :
+        pathCost C (backtrack C (T + 1) endF) T =
+        pathCost C (backtrack C T (prefixArgmin (dp C T) endF)) T :=
+      pathCost_congr C _ _ T (fun t ht => by simp only [backtrack, ht, ↓reduceIte])
+    rw [hcongr, backtrack_cost C T (prefixArgmin (dp C T) endF), prefixArgmin_achieves (dp C T) endF]
+
+/-- Optimal terminal frame in `{0, ..., lastF}` for `T + 1` tokens (`lastF + 1` frames). -/
+def optimalEnd (C : Nat → Nat → Int) (T lastF : Nat) : Nat :=
+  prefixArgmin (dp C T) lastF
+
+/-- Globally optimal monotonic path over `{0, ..., lastF}` for tokens `0..T`. -/
+def optimalPath (C : Nat → Nat → Int) (T lastF : Nat) : Nat → Nat :=
+  backtrack C T (optimalEnd C T lastF)
+
+theorem optimalPath_monotonic (C : Nat → Nat → Int) (T lastF : Nat) :
+    MonotonicUpTo (optimalPath C T lastF) T :=
+  backtrack_monotonic C T (optimalEnd C T lastF)
+
+theorem optimalPath_bounded (C : Nat → Nat → Int) (T lastF t : Nat) (ht : t ≤ T) :
+    optimalPath C T lastF t ≤ lastF :=
+  Nat.le_trans
+    (backtrack_le_end C T (optimalEnd C T lastF) t ht)
+    (prefixArgmin_le (dp C T) lastF)
+
+/-- Global optimality: `optimalPath` achieves minimum integer cost over all monotonic paths in `{0..lastF}`. -/
+theorem optimalPath_global_min (C : Nat → Nat → Int) (T lastF : Nat) (p : Nat → Nat)
+    (hmono : MonotonicUpTo p T) (hbound : p T ≤ lastF) :
+    pathCost C (optimalPath C T lastF) T ≤ pathCost C p T := by
+  unfold optimalPath optimalEnd
+  rw [backtrack_cost, prefixArgmin_achieves (dp C T) lastF]
+  exact Int.le_trans (prefixMin_le (dp C T) lastF (p T) hbound) (dp_le_pathCost C p T hmono)
+
+/-- Clamping helper matching `p.max(min_start).min(max_start)` in `dtw_token_spans`. -/
+def clampNat (x lo hi : Nat) : Nat :=
+  let y := if x ≤ lo then lo else x
+  if hi ≤ y then hi else y
+
+theorem clampNat_le_hi (x lo hi : Nat) : clampNat x lo hi ≤ hi := by
+  unfold clampNat
+  dsimp only
+  split <;> split <;> omega
+
+theorem lo_le_clampNat (x lo hi : Nat) (h : lo ≤ hi) : lo ≤ clampNat x lo hi := by
+  unfold clampNat
+  dsimp only
+  split <;> split <;> omega
+
+/-- Clamped token start frames for `nTokens ≤ nFrames`. -/
+def clampedStart (p : Nat → Nat) (nTokens nFrames : Nat) : Nat → Nat
+  | 0 => clampNat (p 0) 0 (nFrames - nTokens)
+  | i + 1 =>
+    clampNat (p (i + 1)) (clampedStart p nTokens nFrames i + 1) (nFrames - (nTokens - (i + 1)))
+
+theorem clampedStart_bound (p : Nat → Nat) (nTokens nFrames : Nat) :
+    ∀ i, i < nTokens → nTokens ≤ nFrames →
+      clampedStart p nTokens nFrames i ≤ nFrames - (nTokens - i)
+  | 0, _, _ => by
+    simp only [clampedStart, Nat.sub_zero]
+    exact clampNat_le_hi _ _ _
+  | i + 1, _, _ => by
+    simp only [clampedStart]
+    exact clampNat_le_hi _ _ _
+
+/-- Strictly increasing token start frames guarantee non-empty, non-overlapping spans. -/
+theorem clampedStart_strict_mono (p : Nat → Nat) (nTokens nFrames i : Nat)
+    (hi : i + 1 < nTokens) (hle : nTokens ≤ nFrames) :
+    clampedStart p nTokens nFrames i < clampedStart p nTokens nFrames (i + 1) := by
+  have hb := clampedStart_bound p nTokens nFrames i (by omega) hle
+  have hlo : clampedStart p nTokens nFrames i + 1 ≤ nFrames - (nTokens - (i + 1)) := by omega
+  have hcl :=
+    lo_le_clampNat (p (i + 1)) (clampedStart p nTokens nFrames i + 1) (nFrames - (nTokens - (i + 1)))
+      hlo
+  simp only [clampedStart]
+  omega
 
 end AprenderLean.Core.Speech

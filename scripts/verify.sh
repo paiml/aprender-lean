@@ -4,7 +4,8 @@
 #   2. 100% coverage gate (theorem->Axioms bijection, macro->example elaboration, def->theorem coverage)
 #      + standalone `Axioms.lean` check (only propext, Classical.choice, Quot.sound)
 #   3. Independent kernel replay (`leanexport` + `leanchecker --silent --from-export`)
-#   4. Provable README & hero SVG falsification (`scripts/verify_readme.sh`)
+#   4. PV-LEAN-004 contract-to-theorem pairing (`scripts/verify_contracts.sh`)
+#   5. Provable README & hero SVG falsification (`scripts/verify_readme.sh`)
 set -euo pipefail
 
 die() { printf 'verify: error: %s\n' "$*" >&2; exit 1; }
@@ -244,7 +245,7 @@ run_self_test() {
   _SELF_TEST_TMP="$(mktemp -d)"
   if [[ -z "$_SELF_TEST_TMP" || "$_SELF_TEST_TMP" == "/" ]]; then die "mktemp failed"; fi
   root="$_SELF_TEST_TMP/repo"
-  mkdir -p "$root/core/AprenderLeanCore" "$root/math/AprenderLeanMath" "$root/empty/core"
+  mkdir -p "$root/core/AprenderLeanCore" "$root/math/AprenderLeanMath" "$root/empty/core" "$root/contracts/pv" "$root/scripts"
 
   printf '%s\n' '-- root module' > "$root/core/AprenderLeanCore.lean"
   printf 'def helper (x : Nat) : Nat := x\ntheorem ok (x : Nat) : helper x = x := rfl\nmacro "m_ok" : tactic => `(tactic| trivial)\nexample : True := by m_ok\n' > "$root/core/AprenderLeanCore/A.lean"
@@ -252,6 +253,8 @@ run_self_test() {
   printf 'theorem ok : True := trivial\n' > "$root/math/AprenderLeanMath/A.lean"
   printf 'apl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
   printf 'apl_axioms_subset\n  AprenderLean.Math.ok\n' > "$root/math/Axioms.lean"
+  cp -- "$SCRIPT_DIR/verify_contracts.sh" "$root/scripts/verify_contracts.sh"
+  printf 'contract_id: PV-SELF-TEST\nobligations:\n  - id: o1\n    lean_theorem: AprenderLean.Core.ok\n' > "$root/contracts/pv/test.contract.yaml"
 
   fake_lake_ok="$_SELF_TEST_TMP/lake-ok"
   cat > "$fake_lake_ok" <<'EOF'
@@ -326,9 +329,15 @@ EOF
   assert_fail "leanchecker failed" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_chk"
   assert_fail "missing scripts/verify_readme.sh" bash "$0" --root "$root" --core-only --lake "$fake_lake_ok"
 
+  mv -- "$root/scripts/verify_contracts.sh" "$root/scripts/verify_contracts.sh.bak"
+  assert_fail "missing scripts/verify_contracts.sh" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  mv -- "$root/scripts/verify_contracts.sh.bak" "$root/scripts/verify_contracts.sh"
+
+  bash "$SCRIPT_DIR/verify_contracts.sh" --self-test >/dev/null
+
   printf '%s\n' '-- import Mathlib.Data.Real.Basic' '/- /- nested -/ import Cslib.Foo -/' >> "$root/core/AprenderLeanCore/A.lean"
   env -u MAX_CORE_MS bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
-  printf 'verify: self-test ok (24 checks passed)\n'
+  printf 'verify: self-test ok (26 checks passed)\n'
 }
 
 SCRIPT_DIR="$(dirname -- "${BASH_SOURCE[0]}")"
@@ -358,6 +367,10 @@ if [[ ! "$MAX_CORE_MS" =~ ^(0|[1-9][0-9]*)$ ]]; then die "invalid --max-core-ms:
 if ! command -v "$LAKE_BIN" >/dev/null 2>&1; then die "lake binary not found: $LAKE_BIN"; fi
 if [[ "$MATH_ONLY" -eq 0 ]]; then verify_package "$ROOT" "$ROOT/core" "AprenderLeanCore" "core/Axioms.lean" "$LAKE_BIN"; fi
 if [[ "$CORE_ONLY" -eq 0 ]]; then verify_package "$ROOT/math" "$ROOT/math" "AprenderLeanMath" "Axioms.lean" "$LAKE_BIN"; fi
+if [[ ! -f "$ROOT/scripts/verify_contracts.sh" ]]; then
+  die "missing scripts/verify_contracts.sh"
+fi
+bash "$ROOT/scripts/verify_contracts.sh" --root "$ROOT"
 if [[ "$SKIP_README" -eq 0 ]]; then
   if [[ ! -f "$ROOT/scripts/verify_readme.sh" ]]; then
     die "missing scripts/verify_readme.sh"

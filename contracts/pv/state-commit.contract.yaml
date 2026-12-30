@@ -1,0 +1,15 @@
+contract_id: PV-PRETRAIN-007
+module: AprenderLeanCore.State.AtomicCommit
+obligations:
+  - id: commit-write-preserves
+    lean_theorem: AprenderLean.Core.State.writeTemp_preserves_gen
+  - id: commit-fsync-preserves
+    lean_theorem: AprenderLean.Core.State.fsync_preserves_gen
+  - id: commit-verify-preserves
+    lean_theorem: AprenderLean.Core.State.verify_preserves_gen
+  - id: commit-rename-verified
+    lean_theorem: AprenderLean.Core.State.rename_requires_verified
+  - id: commit-rename-advances
+    lean_theorem: AprenderLean.Core.State.rename_advances_gen
+  - id: commit-crash-recovers
+    lean_theorem: AprenderLean.Core.State.crashRecover_preserves_gen

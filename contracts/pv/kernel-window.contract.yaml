@@ -1,0 +1,15 @@
+contract_id: PV-WAPR-003
+module: AprenderLeanCore.Kernel.ChunkWindow
+obligations:
+  - id: kernel-exact-tile-bounds
+    lean_theorem: AprenderLean.Core.Kernel.flatThreadIndex_in_bounds
+  - id: kernel-exact-tile-inj
+    lean_theorem: AprenderLean.Core.Kernel.flatThreadIndex_injective
+  - id: chunk-end-le-total
+    lean_theorem: AprenderLean.Core.Kernel.chunkEnd_le_total
+  - id: chunk-len-le-max
+    lean_theorem: AprenderLean.Core.Kernel.chunkLen_le_max
+  - id: chunk-strict-progress
+    lean_theorem: AprenderLean.Core.Kernel.advanceChunk_strict_progress
+  - id: chunk-no-overshoot
+    lean_theorem: AprenderLean.Core.Kernel.advanceChunk_no_overshoot

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sovereign 4-layer verification + 100% coverage gate for aprender-lean:
-#   1. Zero-warning `lake build` (+ zero `sorry`/`admit`/`sorryAx` source scan, anti-vacuity)
+#   1. Zero-warning `lake build` (+ zero `sorry`/`admit`/`sorryAx`/`axiom` source scan, anti-vacuity)
 #   2. 100% coverage gate (theorem->Axioms bijection, macro->example elaboration, def->theorem coverage)
 #      + standalone `Axioms.lean` check (only propext, Classical.choice, Quot.sound)
 #   3. Independent kernel replay (`leanexport` + `leanchecker --silent --from-export`)
@@ -82,6 +82,38 @@ check_core_imports() {
   fi
 }
 
+check_axiom_decls() {
+  local pkg_name="$1" f="$2" rc=0
+  awk '
+    BEGIN { blk = 0; hit = 0 }
+    {
+      line = $0; out = ""; i = 1; len = length(line)
+      while (i <= len) {
+        c2 = substr(line, i, 2)
+        if (blk > 0) {
+          if (c2 == "/-") { blk++; i += 2 }
+          else if (c2 == "-/") { blk--; i += 2 }
+          else { i++ }
+        } else {
+          if (c2 == "--") { break }
+          else if (c2 == "/-") { blk++; out = out " "; i += 2 }
+          else { out = out substr(line, i, 1); i++ }
+        }
+      }
+      if (out ~ /^[[:space:]]*((private|protected|local|scoped|noncomputable)[[:space:]]+)*axiom[[:space:]]+/) {
+        hit = 1
+        exit
+      }
+    }
+    END { exit (hit ? 10 : 0) }
+  ' < "$f" || rc=$?
+  if [[ "$rc" -eq 10 ]]; then
+    die "$pkg_name: forbidden axiom declaration in $f"
+  elif [[ "$rc" -ne 0 ]]; then
+    die "$pkg_name: axiom scanner failed (rc=$rc) on $f"
+  fi
+}
+
 check_lean_sources() {
   local pkg_dir="$1" pkg_name="$2" count=0 f
   local -a scan_targets=()
@@ -96,6 +128,7 @@ check_lean_sources() {
     if grep -nE '(^|[^A-Za-z0-9_])(sorry|admit|sorryAx|native_decide|ofReduceBool|trustCompiler|unsafe|implemented_by|extern)([^A-Za-z0-9_]|$)' -- "$f" | grep -vE '^[0-9]+:[[:space:]]*--' >/dev/null 2>&1; then
       die "$pkg_name: forbidden escape/trust token in $f"
     fi
+    check_axiom_decls "$pkg_name" "$f"
     if [[ "$pkg_name" == "AprenderLeanCore" ]]; then
       check_core_imports "$f"
     fi
@@ -288,6 +321,11 @@ EOF
   assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   printf '@[inline, implemented_by foo]\ndef bad_ib : Nat := 0\n' > "$root/core/AprenderLeanCore/Bad.lean"
   assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'axiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'axiom fake : False\n' > "$root/math/AprenderLeanMath/Bad.lean"
+  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --math-only --skip-readme --lake "$fake_lake_ok"
+  rm -f -- "$root/math/AprenderLeanMath/Bad.lean"
   printf 'import Mathlib.Data.Real.Basic\n' > "$root/core/AprenderLeanCore/Bad.lean"
   assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   printf 'public import Mathlib.Data.Real.Basic\n' > "$root/core/AprenderLeanCore/Bad.lean"
@@ -340,9 +378,9 @@ EOF
 
   bash "$SCRIPT_DIR/verify_contracts.sh" --self-test >/dev/null
 
-  printf '%s\n' '-- import Mathlib.Data.Real.Basic' '/- /- nested -/ import Cslib.Foo -/' >> "$root/core/AprenderLeanCore/A.lean"
+  printf '%s\n' '-- import Mathlib.Data.Real.Basic' '/- /- nested -/ import Cslib.Foo -/' '-- axiom fake : False' '/- axiom fake_blk : False -/' >> "$root/core/AprenderLeanCore/A.lean"
   env -u MAX_CORE_MS bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
-  printf 'verify: self-test ok (27 checks passed)\n'
+  printf 'verify: self-test ok (29 checks passed)\n'
 }
 
 SCRIPT_DIR="$(dirname -- "${BASH_SOURCE[0]}")"
@@ -368,7 +406,15 @@ while [[ "$#" -gt 0 ]]; do
 done
 
 if [[ "$SELF_TEST" -eq 1 ]]; then run_self_test; exit 0; fi
-if [[ ! "$MAX_CORE_MS" =~ ^(0|[1-9][0-9]*)$ ]]; then die "invalid --max-core-ms: $MAX_CORE_MS"; fi
+case "$MAX_CORE_MS" in
+  0) ;;
+  [1-9]*)
+    case "$MAX_CORE_MS" in
+      *[!0-9]*) die "invalid --max-core-ms: $MAX_CORE_MS" ;;
+      *) ;;
+    esac ;;
+  *) die "invalid --max-core-ms: $MAX_CORE_MS" ;;
+esac
 if ! command -v "$LAKE_BIN" >/dev/null 2>&1; then die "lake binary not found: $LAKE_BIN"; fi
 if [[ "$MATH_ONLY" -eq 0 ]]; then verify_package "$ROOT" "$ROOT/core" "AprenderLeanCore" "core/Axioms.lean" "$LAKE_BIN"; fi
 if [[ "$CORE_ONLY" -eq 0 ]]; then verify_package "$ROOT/math" "$ROOT/math" "AprenderLeanMath" "Axioms.lean" "$LAKE_BIN"; fi

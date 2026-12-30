@@ -1,0 +1,15 @@
+contract_id: PV-RLVR-001
+module: AprenderLeanCore.RLVR.BoundedReward
+obligations:
+  - id: rlvr-reward-le-1000
+    lean_theorem: AprenderLean.Core.RLVR.gateReward_le_1000
+  - id: rlvr-fail-zero
+    lean_theorem: AprenderLean.Core.RLVR.gateReward_fail_zero
+  - id: rlvr-left-fail-zero
+    lean_theorem: AprenderLean.Core.RLVR.left_gate_fail_zeroes
+  - id: rlvr-right-fail-zero
+    lean_theorem: AprenderLean.Core.RLVR.right_gate_fail_zeroes
+  - id: rlvr-combine-comm
+    lean_theorem: AprenderLean.Core.RLVR.combineGates_comm
+  - id: rlvr-list-fail-zero
+    lean_theorem: AprenderLean.Core.RLVR.allGatesPass_false_zeroes

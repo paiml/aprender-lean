@@ -30,3 +30,7 @@ import AprenderLeanCore.Discrete.DiscreteCore
 import AprenderLeanCore.KV.PagedCache
 import AprenderLeanCore.Format.GgufLayout
 import AprenderLeanCore.Batch.ContinuousBatch
+import AprenderLeanCore.Token.BpeVocab
+import AprenderLeanCore.Decode.SpeculativeDecode
+import AprenderLeanCore.Parallel.TensorShard
+import AprenderLeanCore.MoE.TopKRouter

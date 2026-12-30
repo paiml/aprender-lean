@@ -5,7 +5,7 @@
 [![CI](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/paiml/aprender-lean/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://paiml.github.io/aprender-lean/)
 [![Lean](https://img.shields.io/badge/Lean-v4.38.0--rc2-blue)](lean-toolchain)
-[![Theorems](https://img.shields.io/badge/theorems-236%20kernel--checked-brightgreen)](scripts/verify.sh)
+[![Theorems](https://img.shields.io/badge/theorems-272%20kernel--checked-brightgreen)](scripts/verify.sh)
 [![Coverage](https://img.shields.io/badge/axiom%20%26%20macro%20coverage-100%25-brightgreen)](scripts/verify.sh)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -19,9 +19,9 @@ Two independent Lake sub-packages in one repository with distinct top-level modu
 
 | Package | Path | Prefix | External Dependencies | Modules | Theorems | Tactic Macros |
 |---|---|---|---|---:|---:|---:|
-| `«aprender-lean»` | [lakefile.toml](lakefile.toml) (`srcDir = "core"`) | `AprenderLeanCore` | None (pure Lean 4) | 29 | 175 | 3 |
+| `«aprender-lean»` | [lakefile.toml](lakefile.toml) (`srcDir = "core"`) | `AprenderLeanCore` | None (pure Lean 4) | 32 | 211 | 3 |
 | `«aprender-lean-math»` | [math/lakefile.toml](math/lakefile.toml) | `AprenderLeanMath` | `aprender-lean`, Mathlib 4.38, selective `cslib` | 10 | 61 | 4 |
-| **Total** | | | **Pinned Lean `v4.38.0-rc2`** | **39** | **236** | **7** |
+| **Total** | | | **Pinned Lean `v4.38.0-rc2`** | **42** | **272** | **7** |
 
 ## Verified Module Inventory
 
@@ -58,6 +58,9 @@ Two independent Lake sub-packages in one repository with distinct top-level modu
 | [AprenderLeanCore/RLVR/BoundedReward.lean](core/AprenderLeanCore/RLVR/BoundedReward.lean) | 6 | Universal `[0, 1000]` milli-reward verifier algebra with fail-closed zeroing (`PV-RLVR-001`, `PV-WAPR-005`, `PV-RUCHY-ML-005`) |
 | [AprenderLeanCore/Security/ReceiptGate.lean](core/AprenderLeanCore/Security/ReceiptGate.lean) | 6 | Air-gap, prompt byte conservation, hash pinning, and zero-skip publish receipt gate combinators (`PV-CODE-001/002/004/005`, `PV-PUB-001/004`) |
 | [AprenderLeanCore/Discrete/DiscreteCore.lean](core/AprenderLeanCore/Discrete/DiscreteCore.lean) | 8 | Modular congruence, divisibility, GCD, and triangular-number combinatorics seed lemmas (`PV-MATH-001/002`) |
+| [AprenderLeanCore/KV/PagedCache.lean](core/AprenderLeanCore/KV/PagedCache.lean) | 12 | Paged KV-cache slot bounds, injective physical slot indexing, prefix-sharing refcount eviction safety, and monotonic KV byte budgets (`PV-KV-001`) |
+| [AprenderLeanCore/Format/GgufLayout.lean](core/AprenderLeanCore/Format/GgufLayout.lean) | 12 | GGUF v3 alignment padding, disjoint sequential tensor placement, and zero-copy `mmap` slice bounds (`PV-GGUF-001`) |
+| [AprenderLeanCore/Batch/ContinuousBatch.lean](core/AprenderLeanCore/Batch/ContinuousBatch.lean) | 12 | Continuous batching admission control, token conservation, decode length bounds, and finished-sequence eviction (`PV-BATCH-001`) |
 
 ### `math/` (`AprenderLean.Math` — Mathlib 4.38 + selective `cslib`)
 
@@ -110,7 +113,7 @@ import AprenderLeanMath
 | Gate | Requirement | Enforced By |
 |---|---|---|
 | 1. Build & Escape Scan | Zero warnings in `AprenderLean*`, zero `sorry` / `admit` / `sorryAx`, anti-vacuity | `lake build` + `check_lean_sources` |
-| 2. 100% Coverage & Axiom Pin | 100% of theorems (236/236) audited in [core/Axioms.lean](core/Axioms.lean) & [math/Axioms.lean](math/Axioms.lean) against `[propext, Classical.choice, Quot.sound]`; 100% of tactic macros (7/7) elaborated via `example`; 100% of public `def`s covered by theorems | `check_coverage` + `lake env lean Axioms.lean` |
+| 2. 100% Coverage & Axiom Pin | 100% of theorems (272/272) audited in [core/Axioms.lean](core/Axioms.lean) & [math/Axioms.lean](math/Axioms.lean) against `[propext, Classical.choice, Quot.sound]`; 100% of tactic macros (7/7) elaborated via `example`; 100% of public `def`s covered by theorems | `check_coverage` + `lake env lean Axioms.lean` |
 | 3. Independent Kernel Replay | Full export and independent typechecker replay | `leanexport` + `leanchecker --silent --from-export` |
 | 4. Provable Docs | Mechanical README & hero SVG falsification (counts, toolchain, links) | [scripts/verify_readme.sh](scripts/verify_readme.sh) |
 

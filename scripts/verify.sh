@@ -36,6 +36,51 @@ run_in_dir() {
   )
 }
 
+check_core_imports() {
+  local f="$1" rc=0
+  awk '
+    BEGIN { blk = 0; state = 0; hit = 0 }
+    {
+      line = $0; out = ""; i = 1; len = length(line)
+      while (i <= len) {
+        c2 = substr(line, i, 2)
+        if (blk > 0) {
+          if (c2 == "/-") { blk++; i += 2 }
+          else if (c2 == "-/") { blk--; i += 2 }
+          else { i++ }
+        } else {
+          if (c2 == "--") { break }
+          else if (c2 == "/-") { blk++; out = out " "; i += 2 }
+          else { out = out substr(line, i, 1); i++ }
+        }
+      }
+      gsub(/«/, " «", out)
+      gsub(/»/, "» ", out)
+      n = split(out, toks, /[[:space:]]+/)
+      for (k = 1; k <= n; k++) {
+        t = toks[k]
+        if (t == "") continue
+        if (state == 0) {
+          if (t == "import") state = 1
+        } else if (state == 1) {
+          if (t == "all") { state = 2; continue }
+          if (t ~ /^(«)?(Mathlib|Cslib)(\.|»|$)/) { hit = 1; exit }
+          state = (t == "import" ? 1 : 0)
+        } else if (state == 2) {
+          if (t ~ /^(«)?(Mathlib|Cslib)(\.|»|$)/) { hit = 1; exit }
+          state = (t == "import" ? 1 : 0)
+        }
+      }
+    }
+    END { exit (hit ? 10 : 0) }
+  ' < "$f" || rc=$?
+  if [[ "$rc" -eq 10 ]]; then
+    die "AprenderLeanCore: forbidden Mathlib/Cslib import in pure core file $f"
+  elif [[ "$rc" -ne 0 ]]; then
+    die "AprenderLeanCore: import scanner failed (rc=$rc) on $f"
+  fi
+}
+
 check_lean_sources() {
   local pkg_dir="$1" pkg_name="$2" count=0 f
   local -a scan_targets=()
@@ -47,8 +92,11 @@ check_lean_sources() {
   fi
   while IFS= read -r -d '' f; do
     count=$((count + 1))
-    if grep -nE '(^|[^A-Za-z0-9_])(sorry|admit|sorryAx)([^A-Za-z0-9_]|$)' -- "$f" | grep -vE '^[0-9]+:[[:space:]]*--' >/dev/null 2>&1; then
-      die "$pkg_name: forbidden escape token (sorry/admit/sorryAx) in $f"
+    if grep -nE '(^|[^A-Za-z0-9_])(sorry|admit|sorryAx|native_decide|ofReduceBool|trustCompiler|unsafe|implemented_by|extern)([^A-Za-z0-9_]|$)' -- "$f" | grep -vE '^[0-9]+:[[:space:]]*--' >/dev/null 2>&1; then
+      die "$pkg_name: forbidden escape/trust token in $f"
+    fi
+    if [[ "$pkg_name" == "AprenderLeanCore" ]]; then
+      check_core_imports "$f"
     fi
   done < <(find "${scan_targets[@]}" -type f -name '*.lean' -print0 2>/dev/null)
   if [[ "$count" -eq 0 ]]; then
@@ -124,6 +172,21 @@ check_build_log() {
   fi
 }
 
+now_ms() {
+  local ms
+  if [[ -r /proc/uptime ]]; then
+    LC_ALL=C awk '{printf "%.0f\n", $1 * 1000}' /proc/uptime
+    return
+  fi
+  ms="$(date +%s%3N 2>/dev/null || true)"
+  if [[ "$ms" =~ ^[0-9]+$ ]]; then printf '%s\n' "$ms"; return; fi
+  if [[ -n "${EPOCHREALTIME:-}" ]]; then
+    LC_ALL=C awk -v t="$EPOCHREALTIME" 'BEGIN {gsub(/,/, ".", t); printf "%.0f\n", t * 1000}'
+    return
+  fi
+  printf '%s\n' "$(( $(date +%s) * 1000 ))"
+}
+
 verify_package() {
   local pkg_dir="$1" src_dir="$2" root_mod="$3" axioms_rel="$4" lake_bin="$5" log exp_file
   check_lean_sources "$src_dir" "$root_mod"
@@ -133,12 +196,19 @@ verify_package() {
   exp_file="$(mktemp "${TMPDIR:-/tmp}/apl-export-XXXXXX.out")"; _TMP_FILES+=("$exp_file")
 
   printf 'verify: [%s] 1/3 lake build (zero warnings)...\n' "$root_mod"
+  local t0 t1 elapsed_ms
+  t0="$(now_ms)"
   if ! run_in_dir "$pkg_dir" "$lake_bin" build "$root_mod" >"$log" 2>&1; then
     while IFS= read -r line; do printf '%s\n' "$line" >&2; done < "$log"
     die "$root_mod: lake build failed"
   fi
+  t1="$(now_ms)"
+  elapsed_ms=$((t1 - t0))
   check_build_log "$log" "$root_mod"
-  printf 'verify: ok [%s] lake build (0 warnings)\n' "$root_mod"
+  if [[ "$root_mod" == "AprenderLeanCore" && "$elapsed_ms" -ge "$MAX_CORE_MS" ]]; then
+    die "$root_mod: exceeded Core build budget (${elapsed_ms}ms >= ${MAX_CORE_MS}ms)"
+  fi
+  printf 'verify: ok [%s] lake build (0 warnings, %dms)\n' "$root_mod" "$elapsed_ms"
 
   printf 'verify: [%s] 2/3 %s...\n' "$root_mod" "$axioms_rel"
   if ! run_in_dir "$pkg_dir" "$lake_bin" env lean "$axioms_rel"; then
@@ -169,7 +239,8 @@ assert_fail() {
 }
 
 run_self_test() {
-  local root fake_lake_ok fake_lake_warn fake_lake_ax fake_lake_chk
+  unset MAX_CORE_MS
+  local root eqroot fake_lake_ok fake_lake_warn fake_lake_ax fake_lake_chk
   _SELF_TEST_TMP="$(mktemp -d)"
   if [[ -z "$_SELF_TEST_TMP" || "$_SELF_TEST_TMP" == "/" ]]; then die "mktemp failed"; fi
   root="$_SELF_TEST_TMP/repo"
@@ -209,11 +280,29 @@ EOF
   assert_fail "anti-vacuity failure: found 0 Lean source files" bash "$0" --root "$root/empty" --core-only --skip-readme --lake "$fake_lake_ok"
 
   printf 'theorem bad : False := sorry\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden escape token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'theorem bad_nd : True := by native_decide\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf '@[inline, implemented_by foo]\ndef bad_ib : Nat := 0\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'import Mathlib.Data.Real.Basic\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'public import Mathlib.Data.Real.Basic\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden Mathlib/Cslib import" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf '/- c -/ import /- n -/\n  «Mathlib».Foo\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden Mathlib/Cslib import" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'import«Mathlib».Data.Real.Basic\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'import all Cslib.Automata.DA\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'import «Init»import Mathlib.Data.Real.Basic\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  eqroot="$_SELF_TEST_TMP/dir=eq"; cp -a "$root" "$eqroot"
+  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$eqroot" --core-only --skip-readme --lake "$fake_lake_ok"
   rm -f -- "$root/core/AprenderLeanCore/Bad.lean"
 
   printf 'theorem bad_root : False := sorry\n' > "$root/core/AprenderLeanCore.lean"
-  assert_fail "forbidden escape token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   printf 'theorem unpinned_root : True := trivial\n' > "$root/core/AprenderLeanCore.lean"
   assert_fail "uncovered theorem" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   printf '%s\n' '-- root module' > "$root/core/AprenderLeanCore.lean"
@@ -231,17 +320,21 @@ EOF
   rm -f -- "$root/core/AprenderLeanCore/Orphan.lean"
 
   assert_fail "warnings are forbidden" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_warn"
+  assert_fail "exceeded Core build budget" bash "$0" --root "$root" --core-only --skip-readme --max-core-ms 0 --lake "$fake_lake_ok"
+  assert_fail "invalid --max-core-ms" bash "$0" --root "$root" --core-only --skip-readme --max-core-ms 08 --lake "$fake_lake_ok"
   assert_fail "Axioms.lean failed" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ax"
   assert_fail "leanchecker failed" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_chk"
   assert_fail "missing scripts/verify_readme.sh" bash "$0" --root "$root" --core-only --lake "$fake_lake_ok"
 
-  bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
-  printf 'verify: self-test ok (13 checks passed)\n'
+  printf '%s\n' '-- import Mathlib.Data.Real.Basic' '/- /- nested -/ import Cslib.Foo -/' >> "$root/core/AprenderLeanCore/A.lean"
+  env -u MAX_CORE_MS bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
+  printf 'verify: self-test ok (24 checks passed)\n'
 }
 
 SCRIPT_DIR="$(dirname -- "${BASH_SOURCE[0]}")"
 ROOT="$(run_in_dir "$SCRIPT_DIR/.." pwd)"
 LAKE_BIN="${LAKE_BIN:-lake}"
+MAX_CORE_MS="${MAX_CORE_MS:-15000}"
 CORE_ONLY=0
 MATH_ONLY=0
 SELF_TEST=0
@@ -251,6 +344,7 @@ while [[ "$#" -gt 0 ]]; do
   case "$1" in
     --root) if [[ "$#" -lt 2 ]]; then die "--root requires a value"; fi; ROOT="$2"; shift 2 ;;
     --lake) if [[ "$#" -lt 2 ]]; then die "--lake requires a value"; fi; LAKE_BIN="$2"; shift 2 ;;
+    --max-core-ms) if [[ "$#" -lt 2 ]]; then die "--max-core-ms requires a value"; fi; MAX_CORE_MS="$2"; shift 2 ;;
     --core-only) CORE_ONLY=1; shift ;;
     --math-only) MATH_ONLY=1; shift ;;
     --skip-readme) SKIP_README=1; shift ;;
@@ -260,6 +354,7 @@ while [[ "$#" -gt 0 ]]; do
 done
 
 if [[ "$SELF_TEST" -eq 1 ]]; then run_self_test; exit 0; fi
+if [[ ! "$MAX_CORE_MS" =~ ^(0|[1-9][0-9]*)$ ]]; then die "invalid --max-core-ms: $MAX_CORE_MS"; fi
 if ! command -v "$LAKE_BIN" >/dev/null 2>&1; then die "lake binary not found: $LAKE_BIN"; fi
 if [[ "$MATH_ONLY" -eq 0 ]]; then verify_package "$ROOT" "$ROOT/core" "AprenderLeanCore" "core/Axioms.lean" "$LAKE_BIN"; fi
 if [[ "$CORE_ONLY" -eq 0 ]]; then verify_package "$ROOT/math" "$ROOT/math" "AprenderLeanMath" "Axioms.lean" "$LAKE_BIN"; fi

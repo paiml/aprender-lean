@@ -1,0 +1,15 @@
+contract_id: PV-CODE-002
+module: AprenderLeanCore.Security.ReceiptGate
+obligations:
+  - id: receipt-full-integrity
+    lean_theorem: AprenderLean.Core.Security.approved_implies_full_integrity
+  - id: receipt-reject-telemetry
+    lean_theorem: AprenderLean.Core.Security.telemetry_rejects_receipt
+  - id: receipt-reject-skipped
+    lean_theorem: AprenderLean.Core.Security.skipped_test_rejects_receipt
+  - id: receipt-reject-byte-drop
+    lean_theorem: AprenderLean.Core.Security.byte_drop_rejects_receipt
+  - id: receipt-reject-hash-mismatch
+    lean_theorem: AprenderLean.Core.Security.hash_mismatch_rejects_receipt
+  - id: receipt-reject-failed-pv
+    lean_theorem: AprenderLean.Core.Security.failed_pv_rejects_receipt

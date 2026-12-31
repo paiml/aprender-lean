@@ -24,6 +24,12 @@ private partial def aplWalkAxioms (env : Environment) (c : Name) :
 open Lean Elab Command in
 elab "apl_axioms_subset " roots:ident* : command => do
   let env ← getEnv
+  let localBad := env.constants.map₂.foldl (init := (#[] : Array Name)) fun acc declName ci =>
+    match ci with
+    | .axiomInfo _ => acc.push declName
+    | _ => acc
+  if !localBad.isEmpty then
+    logError m!"FORBIDDEN-LOCAL-AXIOM: {localBad.toList}"
   let mut clean : NameSet := {}
   for root in roots do
     let n := root.getId
@@ -36,6 +42,33 @@ elab "apl_axioms_subset " roots:ident* : command => do
       clean := visited'
     else
       logErrorAt root m!"AXIOMS {n}: {extra} outside the pinned set"
+
+open Lean Elab Command in
+elab "apl_no_custom_axioms " prefixIdent:ident : command => do
+  let env ← getEnv
+  let pfx := prefixIdent.getId
+  if !env.header.moduleNames.contains pfx then
+    logErrorAt prefixIdent m!"MISSING-ROOT-IMPORT {pfx}"
+    return
+  let mut bad : Array (Name × Name) := #[]
+  for (declName, ci) in env.constants.map₁ do
+    if let .axiomInfo _ := ci then
+      if let some modIdx := env.getModuleIdxFor? declName then
+        if h : modIdx.toNat < env.header.moduleNames.size then
+          let modName := env.header.moduleNames[modIdx.toNat]
+          if modName == pfx || pfx.isPrefixOf modName then
+            bad := bad.push (declName, modName)
+  bad := env.constants.map₂.foldl (init := bad) fun acc declName ci =>
+    match ci with
+    | .axiomInfo _ => acc.push (declName, `Axioms)
+    | _ => acc
+  if !bad.isEmpty then
+    logErrorAt prefixIdent m!"FORBIDDEN-AXIOM {pfx}: {bad.toList}"
+  for modName in env.header.moduleNames do
+    if modName == pfx || pfx.isPrefixOf modName then
+      IO.println s!"APL-LOADED-MODULE {modName}"
+
+apl_no_custom_axioms AprenderLeanMath
 
 apl_axioms_subset
   AprenderLean.Math.RVec.sum_nonneg

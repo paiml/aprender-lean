@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Sovereign 4-layer verification + 100% coverage gate for aprender-lean:
-#   1. Zero-warning `lake build` (+ zero `sorry`/`admit`/`sorryAx` source scan, anti-vacuity)
+# Sovereign 5-layer verification + 100% coverage gate for aprender-lean:
+#   1. Zero-warning `lake build` (+ zero `sorry`/`admit`/`sorryAx`/escape source scan, strict package tree hygiene, anti-vacuity)
 #   2. 100% coverage gate (theorem->Axioms bijection, macro->example elaboration, def->theorem coverage)
-#      + standalone `Axioms.lean` check (only propext, Classical.choice, Quot.sound)
+#      + standalone `Axioms.lean` kernel `apl_no_custom_axioms` & 1-to-1 loaded-module completeness gate
+#        (only propext, Classical.choice, Quot.sound; verified against negative kernel tests)
 #   3. Independent kernel replay (`leanexport` + `leanchecker --silent --from-export`)
 #   4. PV-LEAN-004 contract-to-theorem pairing (`scripts/verify_contracts.sh`)
 #   5. Provable README & hero SVG falsification (`scripts/verify_readme.sh`)
@@ -82,6 +83,118 @@ check_core_imports() {
   fi
 }
 
+is_valid_lean_ident() {
+  local seg="$1"
+  case "$seg" in
+    ""|*$'\n'*) return 1 ;;
+    [ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_]*)
+      case "$seg" in
+        *[!ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_]*) return 1 ;;
+        *) return 0 ;;
+      esac ;;
+    *) return 1 ;;
+  esac
+}
+
+check_package_tree() {
+  local src_dir="$1" pkg_name="$2" expected_out="$3"
+  local root_file="$src_dir/$pkg_name.lean"
+  local raw_list unsorted f rel sub stem seg
+  local -a segs=()
+  if [[ ! -d "$src_dir" ]]; then die "package directory missing: $src_dir"; fi
+  if [[ -L "$root_file" ]]; then die "$pkg_name: symlinked .lean path forbidden: $root_file"; fi
+  if [[ ! -f "$root_file" ]]; then die "$pkg_name: missing root module $root_file"; fi
+
+  raw_list="$(mktemp "${TMPDIR:-/tmp}/apl-tree-XXXXXX.bin")"; _TMP_FILES+=("$raw_list")
+  unsorted="$(mktemp "${TMPDIR:-/tmp}/apl-exp-raw-XXXXXX.txt")"; _TMP_FILES+=("$unsorted")
+  if ! find "$src_dir" \( -name '.lake' -o -name '.git' \) -prune -o -name '*.lean' -print0 > "$raw_list"; then
+    die "$pkg_name: find failed while scanning $src_dir"
+  fi
+
+  while IFS= read -r -d '' f; do
+    if [[ -L "$f" ]]; then
+      die "$pkg_name: symlinked .lean path forbidden: $f"
+    fi
+    if [[ ! -f "$f" ]]; then
+      die "$pkg_name: non-regular .lean path forbidden: $f"
+    fi
+    rel="${f#"$src_dir/"}"
+    case "$rel" in
+      *$'\n'*) die "$pkg_name: newline in .lean path forbidden" ;;
+    esac
+    if [[ "$rel" == "$pkg_name.lean" ]]; then
+      printf '%s\n' "$pkg_name" >> "$unsorted"
+    elif [[ "$rel" == "Axioms.lean" || "$rel" == "lakefile.lean" ]]; then
+      continue
+    elif [[ "$rel" == "$pkg_name/"* ]]; then
+      sub="${rel#"$pkg_name/"}"
+      stem="${sub%.lean}"
+      IFS='/' read -r -a segs <<< "$stem"
+      if [[ "${#segs[@]}" -eq 0 ]]; then
+        die "$pkg_name: invalid Lean module path segment in $rel"
+      fi
+      for seg in "${segs[@]}"; do
+        if ! is_valid_lean_ident "$seg"; then
+          die "$pkg_name: invalid Lean module path segment in $rel"
+        fi
+      done
+      printf '%s.%s\n' "$pkg_name" "${stem//\//.}" >> "$unsorted"
+    else
+      die "$pkg_name: stray .lean file outside $src_dir/$pkg_name/: $rel"
+    fi
+  done < "$raw_list"
+
+  LC_ALL=C sort -u -- "$unsorted" > "$expected_out"
+  if [[ ! -s "$expected_out" ]]; then
+    die "$pkg_name: anti-vacuity failure: found 0 Lean modules under $src_dir"
+  fi
+}
+
+check_loaded_modules() {
+  local root_mod="$1" axioms_rel="$2" expected_file="$3" ax_out="$4"
+  local loaded_file missing unexpected
+  loaded_file="$(mktemp "${TMPDIR:-/tmp}/apl-loaded-XXXXXX.txt")"; _TMP_FILES+=("$loaded_file")
+  awk '/^APL-LOADED-MODULE[[:space:]]+/ { print $2 }' < "$ax_out" | LC_ALL=C sort -u > "$loaded_file"
+  if [[ ! -s "$loaded_file" ]]; then
+    die "$root_mod: kernel emitted 0 APL-LOADED-MODULE entries (apl_no_custom_axioms missing or commented out in $axioms_rel)"
+  fi
+  missing="$(LC_ALL=C comm -23 -- "$expected_file" "$loaded_file")"
+  if [[ -n "$missing" ]]; then
+    die "$root_mod: unimported module (not loaded by $axioms_rel): $missing"
+  fi
+  unexpected="$(LC_ALL=C comm -13 -- "$expected_file" "$loaded_file")"
+  if [[ -n "$unexpected" ]]; then
+    die "$root_mod: unexpected loaded module under $root_mod: $unexpected"
+  fi
+}
+
+verify_kernel_negative_guards() {
+  local pkg_dir="$1" src_dir="$2" root_mod="$3" axioms_rel="$4" lake_bin="$5"
+  local neg_out prefix_src
+  neg_out="$(mktemp "${TMPDIR:-/tmp}/apl-neg-XXXXXX.log")"; _TMP_FILES+=("$neg_out")
+  prefix_src="$(sed '/^apl_no_custom_axioms /,$d' -- "$src_dir/Axioms.lean")"
+
+  if printf '%s\naxiom _apl_neg_local : False\napl_no_custom_axioms %s\n' "$prefix_src" "$root_mod" \
+    | run_in_dir "$pkg_dir" "$lake_bin" env lean --stdin >"$neg_out" 2>&1; then
+    die "$root_mod: negative kernel test failed: local axiom was accepted"
+  fi
+  if ! grep -qF -- "FORBIDDEN-AXIOM" "$neg_out"; then
+    cat -- "$neg_out" >&2
+    die "$root_mod: negative kernel test did not report FORBIDDEN-AXIOM"
+  fi
+
+  if printf '%s\n' "$prefix_src" | grep -vE "^import[[:space:]]+${root_mod}([[:space:]]|$)" \
+    | { cat; printf '\napl_no_custom_axioms %s\n' "$root_mod"; } \
+    | run_in_dir "$pkg_dir" "$lake_bin" env lean --stdin >"$neg_out" 2>&1; then
+    die "$root_mod: negative kernel test failed: missing root import was accepted"
+  fi
+  if ! grep -qF -- "MISSING-ROOT-IMPORT" "$neg_out"; then
+    cat -- "$neg_out" >&2
+    die "$root_mod: negative kernel test did not report MISSING-ROOT-IMPORT"
+  fi
+  printf 'verify: ok [%s] kernel negative guards (FORBIDDEN-AXIOM + MISSING-ROOT-IMPORT)\n' "$root_mod"
+}
+
 check_lean_sources() {
   local pkg_dir="$1" pkg_name="$2" count=0 f
   local -a scan_targets=()
@@ -117,7 +230,10 @@ check_coverage() {
     die "$pkg_name: anti-vacuity failure: found 0 Lean source files under $pkg_dir/$pkg_name"
   fi
 
-  # 1. 100% theorem -> Axioms.lean bijection
+  # 1. 100% theorem -> Axioms.lean bijection + kernel custom-axiom guard
+  if ! grep -qE "^apl_no_custom_axioms[[:space:]]+${pkg_name}([[:space:]]|$)" -- "$axioms_file"; then
+    die "$pkg_name: missing apl_no_custom_axioms ${pkg_name} in $axioms_file"
+  fi
   while IFS= read -r thm; do
     if [[ -z "$thm" ]]; then continue; fi
     thm_count=$((thm_count + 1))
@@ -189,8 +305,12 @@ now_ms() {
 }
 
 verify_package() {
-  local pkg_dir="$1" src_dir="$2" root_mod="$3" axioms_rel="$4" lake_bin="$5" log exp_file
+  local pkg_dir="$1" src_dir="$2" root_mod="$3" axioms_rel="$4" lake_bin="$5"
+  local log exp_file expected_mods ax_out
+  expected_mods="$(mktemp "${TMPDIR:-/tmp}/apl-exp-mods-XXXXXX.txt")"; _TMP_FILES+=("$expected_mods")
+  ax_out="$(mktemp "${TMPDIR:-/tmp}/apl-axioms-XXXXXX.log")"; _TMP_FILES+=("$ax_out")
   check_lean_sources "$src_dir" "$root_mod"
+  check_package_tree "$src_dir" "$root_mod" "$expected_mods"
   check_coverage "$src_dir" "$root_mod"
 
   log="$(mktemp "${TMPDIR:-/tmp}/apl-build-XXXXXX.log")"; _TMP_FILES+=("$log")
@@ -212,8 +332,13 @@ verify_package() {
   printf 'verify: ok [%s] lake build (0 warnings, %dms)\n' "$root_mod" "$elapsed_ms"
 
   printf 'verify: [%s] 2/3 %s...\n' "$root_mod" "$axioms_rel"
-  if ! run_in_dir "$pkg_dir" "$lake_bin" env lean "$axioms_rel"; then
+  if ! run_in_dir "$pkg_dir" "$lake_bin" env lean "$axioms_rel" >"$ax_out" 2>&1; then
+    cat -- "$ax_out" >&2
     die "$root_mod: $axioms_rel failed"
+  fi
+  check_loaded_modules "$root_mod" "$axioms_rel" "$expected_mods" "$ax_out"
+  if [[ "$root_mod" == "AprenderLeanCore" ]]; then
+    verify_kernel_negative_guards "$pkg_dir" "$src_dir" "$root_mod" "$axioms_rel" "$lake_bin"
   fi
   printf 'verify: ok [%s] %s\n' "$root_mod" "$axioms_rel"
 
@@ -228,6 +353,8 @@ verify_package() {
   printf 'verify: ok [%s] leanexport + leanchecker\n' "$root_mod"
 }
 
+PASS_COUNT=0
+
 assert_fail() {
   local want="$1" err
   shift
@@ -237,22 +364,24 @@ assert_fail() {
   if ! grep -qF -- "$want" <<< "$err"; then
     die "self-test: expected stderr '$want', got: $err"
   fi
+  PASS_COUNT=$((PASS_COUNT + 1))
 }
 
 run_self_test() {
   unset MAX_CORE_MS
-  local root eqroot fake_lake_ok fake_lake_warn fake_lake_ax fake_lake_chk
+  PASS_COUNT=0
+  local root eqroot nl_file fake_lake_ok fake_lake_warn fake_lake_ax fake_lake_chk
   _SELF_TEST_TMP="$(mktemp -d)"
   if [[ -z "$_SELF_TEST_TMP" || "$_SELF_TEST_TMP" == "/" ]]; then die "mktemp failed"; fi
   root="$_SELF_TEST_TMP/repo"
   mkdir -p "$root/core/AprenderLeanCore" "$root/math/AprenderLeanMath" "$root/empty/core" "$root/contracts/pv" "$root/scripts"
 
-  printf '%s\n' '-- root module' > "$root/core/AprenderLeanCore.lean"
+  printf '%s\n' 'import AprenderLeanCore.A' > "$root/core/AprenderLeanCore.lean"
   printf 'def helper (x : Nat) : Nat := x\ntheorem ok (x : Nat) : helper x = x := rfl\nmacro "m_ok" : tactic => `(tactic| trivial)\nexample : True := by m_ok\n' > "$root/core/AprenderLeanCore/A.lean"
-  printf '%s\n' '-- root module' > "$root/math/AprenderLeanMath.lean"
+  printf '%s\n' 'import AprenderLeanMath.A' > "$root/math/AprenderLeanMath.lean"
   printf 'theorem ok : True := trivial\n' > "$root/math/AprenderLeanMath/A.lean"
-  printf 'apl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
-  printf 'apl_axioms_subset\n  AprenderLean.Math.ok\n' > "$root/math/Axioms.lean"
+  printf 'import AprenderLeanCore\napl_no_custom_axioms AprenderLeanCore\napl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
+  printf 'import AprenderLeanMath\napl_no_custom_axioms AprenderLeanMath\napl_axioms_subset\n  AprenderLean.Math.ok\n' > "$root/math/Axioms.lean"
   cp -- "$SCRIPT_DIR/verify_contracts.sh" "$root/scripts/verify_contracts.sh"
   printf 'contract_id: PV-SELF-TEST\nobligations:\n  - id: o1\n    lean_theorem: AprenderLean.Core.ok\n' > "$root/contracts/pv/test.contract.yaml"
 
@@ -260,12 +389,61 @@ run_self_test() {
   cat > "$fake_lake_ok" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
+strip_lean_comments() {
+  awk '
+    BEGIN { blk = 0 }
+    {
+      line = $0; out = ""; i = 1; len = length(line)
+      while (i <= len) {
+        c2 = substr(line, i, 2)
+        if (blk > 0) {
+          if (c2 == "/-") { blk++; i += 2 }
+          else if (c2 == "-/") { blk--; i += 2 }
+          else { i++ }
+        } else {
+          if (c2 == "--") { break }
+          else if (c2 == "/-") { blk++; out = out " "; i += 2 }
+          else { out = out substr(line, i, 1); i++ }
+        }
+      }
+      print out
+    }
+  '
+}
 case "$1" in
   build) echo "Build completed successfully." ;;
   env)
     shift
     case "$1" in
-      lean) exit 0 ;;
+      lean)
+        shift
+        if [[ "${1:-}" == "--stdin" ]]; then
+          src="$(strip_lean_comments)"
+          if grep -qE '(^|[[:space:]])axiom[[:space:]]+_apl_neg_local' <<< "$src"; then
+            echo "FORBIDDEN-AXIOM AprenderLeanCore: [(_apl_neg_local, Axioms)]" >&2
+            exit 1
+          fi
+          if ! grep -qE '^import[[:space:]]+AprenderLean(Core|Math)([[:space:]]|$)' <<< "$src"; then
+            echo "MISSING-ROOT-IMPORT AprenderLeanCore" >&2
+            exit 1
+          fi
+          exit 0
+        fi
+        ax_file="$1"
+        src="$(strip_lean_comments < "$ax_file")"
+        pkg="$(awk '/^[[:space:]]*apl_no_custom_axioms[[:space:]]+/ { print $2; exit }' <<< "$src")"
+        if [[ -z "$pkg" ]]; then exit 0; fi
+        if ! grep -qE "^[[:space:]]*import[[:space:]]+${pkg}([[:space:]]|$)" <<< "$src"; then
+          echo "MISSING-ROOT-IMPORT $pkg" >&2
+          exit 1
+        fi
+        echo "APL-LOADED-MODULE $pkg"
+        root_dir="$(dirname -- "$ax_file")"
+        if [[ -f "$root_dir/$pkg.lean" ]]; then
+          strip_lean_comments < "$root_dir/$pkg.lean" \
+            | awk -v p="$pkg" '$1 == "import" && index($2, p ".") == 1 { print "APL-LOADED-MODULE " $2 }'
+        fi
+        ;;
       leanexport) echo "#NS 1 0 AprenderLean" ;;
       leanchecker) [[ -s "$4" ]] ;;
     esac ;;
@@ -276,7 +454,7 @@ EOF
   fake_lake_ax="$_SELF_TEST_TMP/lake-ax"
   printf '#!/usr/bin/env bash\ncase "$1" in build) echo "ok" ;; env) [[ "$2" != "lean" ]] ;; esac\n' > "$fake_lake_ax"
   fake_lake_chk="$_SELF_TEST_TMP/lake-chk"
-  printf '#!/usr/bin/env bash\ncase "$1" in build) echo "ok" ;; env) case "$2" in lean) exit 0 ;; leanexport) echo "x" ;; leanchecker) exit 1 ;; esac ;; esac\n' > "$fake_lake_chk"
+  printf '#!/usr/bin/env bash\ncase "$1" in build) echo "ok" ;; env) case "$2" in lean) exec "%s" "$@" ;; leanexport) echo "x" ;; leanchecker) exit 1 ;; esac ;; esac\n' "$fake_lake_ok" > "$fake_lake_chk"
   chmod 0755 "$fake_lake_ok" "$fake_lake_warn" "$fake_lake_ax" "$fake_lake_chk"
 
   assert_fail "package directory missing" bash "$0" --root "$_SELF_TEST_TMP/missing" --core-only --skip-readme --lake "$fake_lake_ok"
@@ -308,7 +486,53 @@ EOF
   assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   printf 'theorem unpinned_root : True := trivial\n' > "$root/core/AprenderLeanCore.lean"
   assert_fail "uncovered theorem" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
-  printf '%s\n' '-- root module' > "$root/core/AprenderLeanCore.lean"
+  printf '%s\n' 'import AprenderLeanCore.A' > "$root/core/AprenderLeanCore.lean"
+
+  printf '%s\n' '-- unimported module' > "$root/core/AprenderLeanCore/OrphanMod.lean"
+  assert_fail "unimported module" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf '%s\n' 'import AprenderLeanCore.A' '/-' 'import AprenderLeanCore.OrphanMod' '-/' > "$root/core/AprenderLeanCore.lean"
+  assert_fail "unimported module" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf '%s\n' 'import AprenderLeanCore.A' > "$root/core/AprenderLeanCore.lean"
+  rm -f -- "$root/core/AprenderLeanCore/OrphanMod.lean"
+
+  printf '%s\n' '-- unimported math module' > "$root/math/AprenderLeanMath/OrphanMod.lean"
+  assert_fail "unimported module" bash "$0" --root "$root" --math-only --skip-readme --lake "$fake_lake_ok"
+  rm -f -- "$root/math/AprenderLeanMath/OrphanMod.lean"
+
+  printf '%s\n' '-- stray file' > "$root/core/Orphan.lean"
+  assert_fail "stray .lean file" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  rm -f -- "$root/core/Orphan.lean"
+
+  mkdir -p "$root/math/Scratch"
+  printf '%s\n' '-- stray math file' > "$root/math/Scratch/Orphan.lean"
+  assert_fail "stray .lean file" bash "$0" --root "$root" --math-only --skip-readme --lake "$fake_lake_ok"
+  rm -f -- "$root/math/Scratch/Orphan.lean"
+  rmdir -- "$root/math/Scratch"
+
+  ln -s "$root/core/AprenderLeanCore/A.lean" "$root/core/AprenderLeanCore/Link.lean"
+  assert_fail "symlinked .lean path forbidden" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  rm -f -- "$root/core/AprenderLeanCore/Link.lean"
+
+  printf '%s\n' '-- dotted basename' > "$root/core/AprenderLeanCore/Foo.Bar.lean"
+  assert_fail "invalid Lean module path segment" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  rm -f -- "$root/core/AprenderLeanCore/Foo.Bar.lean"
+
+  printf '%s\n' '-- regex metachar basename' > "$root/core/AprenderLeanCore/A[1].lean"
+  assert_fail "invalid Lean module path segment" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  rm -f -- "$root/core/AprenderLeanCore/A[1].lean"
+
+  nl_file="$root/core/AprenderLeanCore/A"$'\n'"Evil.lean"
+  printf '%s\n' '-- newline basename' > "$nl_file"
+  assert_fail "newline in .lean path forbidden" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  rm -f -- "$nl_file"
+
+  printf 'import AprenderLeanCore\napl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
+  assert_fail "missing apl_no_custom_axioms" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'import AprenderLeanCore\n/-\napl_no_custom_axioms AprenderLeanCore\n-/\napl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
+  assert_fail "kernel emitted 0 APL-LOADED-MODULE entries" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'apl_no_custom_axioms AprenderLeanCore\napl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
+  assert_fail "Axioms.lean failed" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'import AprenderLeanCore\napl_no_custom_axioms AprenderLeanCore\napl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
 
   printf 'theorem unpinned : True := trivial\n' > "$root/core/AprenderLeanCore/Unpinned.lean"
   assert_fail "uncovered theorem" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
@@ -339,10 +563,14 @@ EOF
   mv -- "$_SELF_TEST_TMP/test.contract.yaml.bak" "$root/contracts/pv/test.contract.yaml"
 
   bash "$SCRIPT_DIR/verify_contracts.sh" --self-test >/dev/null
+  PASS_COUNT=$((PASS_COUNT + 1))
 
   printf '%s\n' '-- import Mathlib.Data.Real.Basic' '/- /- nested -/ import Cslib.Foo -/' >> "$root/core/AprenderLeanCore/A.lean"
   env -u MAX_CORE_MS bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
-  printf 'verify: self-test ok (27 checks passed)\n'
+  PASS_COUNT=$((PASS_COUNT + 1))
+  env -u MAX_CORE_MS LC_ALL=C bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
+  PASS_COUNT=$((PASS_COUNT + 1))
+  printf 'verify: self-test ok (%d checks passed)\n' "$PASS_COUNT"
 }
 
 SCRIPT_DIR="$(dirname -- "${BASH_SOURCE[0]}")"
@@ -368,7 +596,15 @@ while [[ "$#" -gt 0 ]]; do
 done
 
 if [[ "$SELF_TEST" -eq 1 ]]; then run_self_test; exit 0; fi
-if [[ ! "$MAX_CORE_MS" =~ ^(0|[1-9][0-9]*)$ ]]; then die "invalid --max-core-ms: $MAX_CORE_MS"; fi
+case "$MAX_CORE_MS" in
+  0) ;;
+  [1-9]*)
+    case "$MAX_CORE_MS" in
+      *[!0-9]*) die "invalid --max-core-ms: $MAX_CORE_MS" ;;
+      *) ;;
+    esac ;;
+  *) die "invalid --max-core-ms: $MAX_CORE_MS" ;;
+esac
 if ! command -v "$LAKE_BIN" >/dev/null 2>&1; then die "lake binary not found: $LAKE_BIN"; fi
 if [[ "$MATH_ONLY" -eq 0 ]]; then verify_package "$ROOT" "$ROOT/core" "AprenderLeanCore" "core/Axioms.lean" "$LAKE_BIN"; fi
 if [[ "$CORE_ONLY" -eq 0 ]]; then verify_package "$ROOT/math" "$ROOT/math" "AprenderLeanMath" "Axioms.lean" "$LAKE_BIN"; fi

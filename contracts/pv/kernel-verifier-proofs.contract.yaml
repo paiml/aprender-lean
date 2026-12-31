@@ -1,0 +1,43 @@
+contract_id: PV-KERNEL-PROOFS-001
+module: AprenderLeanCore.Kernel.Proofs.VCBridge
+obligations:
+  - id: sym-eval-of-req-expr
+    lean_theorem: AprenderLean.Core.Kernel.evalSymInt_ofReqExpr
+  - id: sym-eval-of-req-pred
+    lean_theorem: AprenderLean.Core.Kernel.evalSymBool_ofReqPred
+  - id: sym-infer-expr-sound
+    lean_theorem: AprenderLean.Core.Kernel.inferSymExpr_sound
+  - id: sym-infer-table-sound
+    lean_theorem: AprenderLean.Core.Kernel.inferSymTable_sound
+  - id: loop-inductive-invariant
+    lean_theorem: AprenderLean.Core.Kernel.AffineLoop.inductive_invariant
+  - id: loop-span-within
+    lean_theorem: AprenderLean.Core.Kernel.AffineLoop.spanAt_within
+  - id: loop-disjoint-writes
+    lean_theorem: AprenderLean.Core.Kernel.AffineLoop.disjointWrites
+  - id: loop-writes-all-elems
+    lean_theorem: AprenderLean.Core.Kernel.AffineLoop.writesAllElems_of_zero_init
+  - id: loop-simd-aligned-all
+    lean_theorem: AprenderLean.Core.Kernel.AffineLoop.simdAligned_all
+  - id: sync-join-lub
+    lean_theorem: AprenderLean.Core.Kernel.SyncState.join_lub
+  - id: sync-divergent-no-barriers
+    lean_theorem: AprenderLean.Core.Kernel.stepCfgOp_divergent_implies_noBarriers
+  - id: sync-sound-uniform-barriers
+    lean_theorem: AprenderLean.Core.Kernel.stepCfgOps_sound_UniformBarriers
+  - id: sync-sound-tmem-trace
+    lean_theorem: AprenderLean.Core.Kernel.stepCfgOps_tmem_sound
+  - id: vc-global-no-oob
+    lean_theorem: AprenderLean.Core.Kernel.vc_global_no_oob
+  - id: vc-shared-no-oob
+    lean_theorem: AprenderLean.Core.Kernel.vc_shared_no_oob
+  - id: vc-tmem-no-oob
+    lean_theorem: AprenderLean.Core.Kernel.vc_tmem_no_oob
+  - id: vc-cluster-rank-no-oob
+    lean_theorem: AprenderLean.Core.Kernel.vc_cluster_rank_no_oob
+  - id: vc-assert-redundant-sym
+    lean_theorem: AprenderLean.Core.Kernel.vc_assert_redundant_of_symRange
+  - id: vc-quant-block-bounds-sym
+    lean_theorem: AprenderLean.Core.Kernel.vc_quant_block_bounds_of_sym
+  - id: vc-verify-kernel-sound
+    lean_theorem: AprenderLean.Core.Kernel.verifyKernelVC_sound

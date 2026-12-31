@@ -333,11 +333,16 @@ EOF
   assert_fail "missing scripts/verify_contracts.sh" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   mv -- "$root/scripts/verify_contracts.sh.bak" "$root/scripts/verify_contracts.sh"
 
+  cp -- "$root/contracts/pv/test.contract.yaml" "$_SELF_TEST_TMP/test.contract.yaml.bak"
+  printf 'contract_id: PV-TEST-BAD\nobligations:\n  - id: o_bad\n    lean_theorem: AprenderLean.Core.nope\n' > "$root/contracts/pv/test.contract.yaml"
+  assert_fail "unverified lean_theorem" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  mv -- "$_SELF_TEST_TMP/test.contract.yaml.bak" "$root/contracts/pv/test.contract.yaml"
+
   bash "$SCRIPT_DIR/verify_contracts.sh" --self-test >/dev/null
 
   printf '%s\n' '-- import Mathlib.Data.Real.Basic' '/- /- nested -/ import Cslib.Foo -/' >> "$root/core/AprenderLeanCore/A.lean"
   env -u MAX_CORE_MS bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
-  printf 'verify: self-test ok (26 checks passed)\n'
+  printf 'verify: self-test ok (27 checks passed)\n'
 }
 
 SCRIPT_DIR="$(dirname -- "${BASH_SOURCE[0]}")"

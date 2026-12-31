@@ -50,6 +50,67 @@ run_negative_probe() {
   fi
 }
 
+has_exact_axiom_pin() {
+  local want="$1" axioms_file="$2"
+  WANT="$want" awk '
+    BEGIN {
+      want = ENVIRON["WANT"]
+      depth = 0
+      in_list = 0
+      found = 0
+    }
+    {
+      raw = $0
+      cleaned = ""
+      len = length(raw)
+      i = 1
+      while (i <= len) {
+        c2 = substr(raw, i, 2)
+        if (depth > 0) {
+          if (c2 == "/-") {
+            depth++
+            i += 2
+          } else if (c2 == "-/") {
+            depth--
+            i += 2
+          } else {
+            i++
+          }
+        } else {
+          if (c2 == "--") {
+            break
+          } else if (c2 == "/-") {
+            depth++
+            i += 2
+          } else {
+            cleaned = cleaned substr(raw, i, 1)
+            i++
+          }
+        }
+      }
+      if (cleaned ~ /^[[:space:]]*$/) {
+        next
+      }
+      if (cleaned ~ /^apl_axioms_subset([[:space:]]|$)/) {
+        in_list = 1
+        sub(/^apl_axioms_subset([[:space:]]+|$)/, "", cleaned)
+      } else if (cleaned ~ /^[^[:space:]]/) {
+        in_list = 0
+      }
+      if (in_list) {
+        n = split(cleaned, toks, /[[:space:]]+/)
+        for (j = 1; j <= n; j++) {
+          if (toks[j] == want) {
+            found = 1
+            exit
+          }
+        }
+      }
+    }
+    END { exit (found ? 0 : 1) }
+  ' "$axioms_file"
+}
+
 check_kernel_bugs() {
   local root="$1" lake_bin="$2"
   local bug_dir="$root/core/AprenderLeanCore/Kernel/NegativeBugs"
@@ -82,7 +143,7 @@ check_kernel_bugs() {
   while IFS= read -r thm; do
     if [[ -z "$thm" ]]; then continue; fi
     pinned_n=$((pinned_n + 1))
-    if ! grep -qE "(^|[[:space:].])${thm}([[:space:]]|$)" -- "$axioms_file"; then
+    if ! has_exact_axiom_pin "AprenderLean.Core.Kernel.${thm}" "$axioms_file"; then
       die "unpinned negative-bug theorem (missing from core/Axioms.lean): $thm"
     fi
   done < <(grep -hE '^theorem[[:space:]]+[A-Za-z0-9_.]' -- "$gpu_file" "$cal_file" "$cpu_file" | awk '{print $2}')
@@ -108,7 +169,7 @@ check_kernel_bugs() {
   fixed_src=$'import AprenderLeanCore.Kernel.Proofs.VCBridge\nopen AprenderLean.Core.Kernel\ntheorem _pos_cal_rank : KernelNoOobClusterRank [0, 7] 8 := vc_cluster_rank_no_oob (by decide)'
   run_negative_probe "$root" "$lake_bin" "cal-cluster-rank" "$buggy_src" "$fixed_src"
 
-  buggy_src=$'import AprenderLeanCore.Kernel.Proofs.VCBridge\nopen AprenderLean.Core.Kernel\ntheorem _neg_simd_tail : SimdTailCoverage (13 / 8) 8 13 := by decide'
+  buggy_src=$'import AprenderLeanCore.Kernel.Proofs.VCBridge\nopen AprenderLean.Core.Kernel\ntheorem _neg_simd_tail : SimdTailCoverage (13 / 8) 8 13 := by apl_kernel_vc'
   fixed_src=$'import AprenderLeanCore.Kernel.Proofs.VCBridge\nopen AprenderLean.Core.Kernel\ntheorem _pos_simd_tail : SimdTailCoverage (AprenderLean.Core.ceilDiv 13 8) 8 13 := by apl_kernel_vc'
   run_negative_probe "$root" "$lake_bin" "cpu-simd-tail" "$buggy_src" "$fixed_src"
 
@@ -193,6 +254,10 @@ EOF
 
   printf 'theorem unpinned_bug : True := trivial\n' >> "$bug_dir/GpuSyncBugs.lean"
   assert_fail "unpinned negative-bug theorem" bash "$0" --root "$root" --lake "$fake_ok"
+  cp -- "$root/core/Axioms.lean" "$_SELF_TEST_TMP/axioms.bak"
+  printf '  -- AprenderLean.Core.Kernel.unpinned_bug\n' >> "$root/core/Axioms.lean"
+  assert_fail "unpinned negative-bug theorem" bash "$0" --root "$root" --lake "$fake_ok"
+  cp -- "$_SELF_TEST_TMP/axioms.bak" "$root/core/Axioms.lean"
   cp -- "$_SELF_TEST_TMP/gpu.bak" "$bug_dir/GpuSyncBugs.lean"
 
   printf 'theorem esc_bug : False := sorry\n' >> "$bug_dir/GpuSyncBugs.lean"

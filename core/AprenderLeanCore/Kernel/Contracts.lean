@@ -36,7 +36,8 @@ def KernelDisjointWrites (writeSpan : Nat → AccessSpan) (numThreads : Nat) : P
   ∀ t₁ t₂ : Nat, t₁ < numThreads → t₂ < numThreads → t₁ ≠ t₂ →
     (writeSpan t₁).disjoint (writeSpan t₂)
 
-/-- 4. Shared memory accesses across distinct threads between barriers are race-free. -/
+/-- 4. Shared memory accesses across distinct threads within a barrier-free phase
+are pairwise write/write and write/read disjoint. -/
 def KernelNoSharedRace (writeSpan readSpan : Nat → AccessSpan) (numThreads : Nat) : Prop :=
   ∀ t₁ t₂ : Nat, t₁ < numThreads → t₂ < numThreads → t₁ ≠ t₂ →
     (writeSpan t₁).disjoint (writeSpan t₂) ∧ (writeSpan t₁).disjoint (readSpan t₂)
@@ -70,9 +71,9 @@ def KernelAssertRedundant (pre : (Nat → Nat) → Prop) (pred : ReqPred) : Prop
 def SimdTailCoverage (iters lanes n : Nat) : Prop :=
   n ≤ iters * lanes
 
-/-- 12. Base pointer offset is aligned to `alignment` bytes. -/
+/-- 12. Base pointer offset is aligned to a positive `alignment` byte boundary. -/
 def SimdAligned (base alignment : Nat) : Prop :=
-  alignment ∣ base
+  0 < alignment ∧ alignment ∣ base
 
 /-- 13. Quantized kernel buffer of `bufBytes` covers `n` elements in `QuantFormat` `f`. -/
 def QuantBlockBounds (f : AprenderLean.Core.QuantFormat) (n bufBytes : Nat) : Prop :=
@@ -140,13 +141,64 @@ theorem SimdTailCoverage_exact {lanes n : Nat} (hl : 0 < lanes) :
     SimdTailCoverage (AprenderLean.Core.ceilDiv n lanes) lanes n :=
   AprenderLean.Core.ceilDiv_mul_ge hl
 
-theorem SimdAligned_mul (k alignment : Nat) :
+theorem SimdAligned_mul {k alignment : Nat} (hPos : 0 < alignment) :
     SimdAligned (k * alignment) alignment :=
-  ⟨k, Nat.mul_comm k alignment⟩
+  ⟨hPos, ⟨k, Nat.mul_comm k alignment⟩⟩
 
 theorem QuantBlockBounds_of_padded (f : AprenderLean.Core.QuantFormat) {n bufBytes : Nat}
     (hBuf : AprenderLean.Core.encodedBytes f n ≤ bufBytes) :
     QuantBlockBounds f n bufBytes :=
   ⟨AprenderLean.Core.paddedElems_ge f n, hBuf⟩
+
+theorem KernelNoOobGlobal_load_within {k : KernelFunc} {sp : AccessSpan}
+    (hSafe : KernelNoOobGlobal (k.spansIn .global) k.globalCap)
+    (hMem : KernelStmt.load .global sp ∈ k.stmts) :
+    sp.within k.globalCap :=
+  hSafe sp (KernelFunc.mem_spansIn_of_load hMem)
+
+theorem KernelNoOobShared_store_within {k : KernelFunc} {sp : AccessSpan}
+    (hSafe : KernelNoOobShared (k.spansIn .shared) k.sharedCap)
+    (hMem : KernelStmt.store .shared sp ∈ k.stmts) :
+    sp.within k.sharedCap :=
+  hSafe sp (KernelFunc.mem_spansIn_of_store hMem)
+
+theorem KernelNoOobTmem_load_within {k : KernelFunc} {sp : AccessSpan}
+    (hSafe : KernelNoOobTmem (k.spansIn .tmem) k.tmemCap)
+    (hMem : KernelStmt.load .tmem sp ∈ k.stmts) :
+    sp.within k.tmemCap :=
+  hSafe sp (KernelFunc.mem_spansIn_of_load hMem)
+
+theorem KernelWritesAllElems_of_tiled {numThreads tileW totalElems : Nat}
+    (hPos : 0 < tileW) (hCov : totalElems ≤ numThreads * tileW) :
+    KernelWritesAllElems (fun t => ⟨t * tileW, tileW⟩) numThreads totalElems := by
+  intro i hi
+  have hiMul : i < numThreads * tileW := Nat.lt_of_lt_of_le hi hCov
+  have hDiv : i / tileW < numThreads := by
+    rw [Nat.div_lt_iff_lt_mul hPos]
+    exact hiMul
+  refine ⟨i / tileW, hDiv, ?_, ?_⟩
+  · dsimp only
+    have hEq := Nat.div_add_mod i tileW
+    rw [Nat.mul_comm] at hEq
+    omega
+  · dsimp only [AccessSpan.endAddr]
+    have hEq := Nat.div_add_mod i tileW
+    have hMod := Nat.mod_lt i hPos
+    rw [Nat.mul_comm] at hEq
+    omega
+
+theorem UniformBarriers_rejects_nested_divergent (b : BarrierKind) :
+    ¬ UniformBarriers [.branch false [.branch true [.barrier b] []] []] := by
+  intro h
+  exact uniformBarrier_nonuniform_rejects_nested_barrier b
+    (h (.branch false [.branch true [.barrier b] []] []) (List.Mem.head _))
+
+theorem TmemLifecycle_no_uaf {ops : List TmemOp} (h : TmemLifecycle ops) (op : TmemOp) :
+    tmemTrace .unallocated (ops ++ [op]) = none :=
+  tmem_validTrace_rejects_trailing_op ops op h
+
+theorem KernelAssertRedundant_of_var_le (id bound : Nat) :
+    KernelAssertRedundant (fun env => env id ≤ bound) ⟨.le, .var id, .const bound⟩ :=
+  fun _ h => h
 
 end AprenderLean.Core.Kernel

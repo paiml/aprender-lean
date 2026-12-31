@@ -182,4 +182,26 @@ theorem Reachable.pc_mono {k : KernelFunc} {s₁ s₂ : ExecState}
     cases hStep with
     | advance _ => exact Nat.le_trans (Nat.le_succ _) ih
 
+/-- Extract the access span of a statement if it targets `space`. -/
+def KernelStmt.spanIn (space : MemSpace) : KernelStmt → Option AccessSpan
+  | .load sp span => if sp = space then some span else none
+  | .store sp span => if sp = space then some span else none
+  | _ => none
+
+/-- All access spans in `k.stmts` targeting memory space `space`. -/
+def KernelFunc.spansIn (k : KernelFunc) (space : MemSpace) : List AccessSpan :=
+  k.stmts.filterMap (KernelStmt.spanIn space)
+
+theorem KernelFunc.mem_spansIn_of_load {k : KernelFunc} {space : MemSpace} {span : AccessSpan}
+    (h : KernelStmt.load space span ∈ k.stmts) :
+    span ∈ k.spansIn space := by
+  unfold KernelFunc.spansIn
+  exact List.mem_filterMap.mpr ⟨.load space span, h, by simp [KernelStmt.spanIn]⟩
+
+theorem KernelFunc.mem_spansIn_of_store {k : KernelFunc} {space : MemSpace} {span : AccessSpan}
+    (h : KernelStmt.store space span ∈ k.stmts) :
+    span ∈ k.spansIn space := by
+  unfold KernelFunc.spansIn
+  exact List.mem_filterMap.mpr ⟨.store space span, h, by simp [KernelStmt.spanIn]⟩
+
 end AprenderLean.Core.Kernel

@@ -411,3 +411,18 @@ apl_axioms_subset
   AprenderLean.Core.Kernel.SimdTailCoverage_exact
   AprenderLean.Core.Kernel.SimdAligned_mul
   AprenderLean.Core.Kernel.QuantBlockBounds_of_padded
+  AprenderLean.Core.Kernel.KernelFunc.mem_spansIn_of_load
+  AprenderLean.Core.Kernel.KernelFunc.mem_spansIn_of_store
+  AprenderLean.Core.Kernel.noBarriers_imp_uniformBarrier
+  AprenderLean.Core.Kernel.uniformBarrier_nonuniform_rejects_barrier
+  AprenderLean.Core.Kernel.uniformBarrier_nonuniform_rejects_nested_barrier
+  AprenderLean.Core.Kernel.uniformBarrier_nonuniform_rejects_else_nested_barrier
+  AprenderLean.Core.Kernel.tmem_validTrace_rejects_trailing_op
+  AprenderLean.Core.Kernel.tmemValidTrace_nonempty
+  AprenderLean.Core.Kernel.KernelNoOobGlobal_load_within
+  AprenderLean.Core.Kernel.KernelNoOobShared_store_within
+  AprenderLean.Core.Kernel.KernelNoOobTmem_load_within
+  AprenderLean.Core.Kernel.KernelWritesAllElems_of_tiled
+  AprenderLean.Core.Kernel.UniformBarriers_rejects_nested_divergent
+  AprenderLean.Core.Kernel.TmemLifecycle_no_uaf
+  AprenderLean.Core.Kernel.KernelAssertRedundant_of_var_le

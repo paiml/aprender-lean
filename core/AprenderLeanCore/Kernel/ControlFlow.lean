@@ -69,7 +69,16 @@ def tmemTrace : TmemState → List TmemOp → Option TmemState
 def tmemValidTrace (ops : List TmemOp) : Prop :=
   tmemTrace .unallocated ops = some .deallocated
 
-/-- Every barrier inside `op` executes only under uniform control flow. -/
+/-- `op` contains no synchronization barrier at any nesting depth. -/
+def noBarriers : CfgOp → Prop
+  | .stmt _ => True
+  | .barrier _ => False
+  | .tmem _ => True
+  | .branch _ tOps eOps =>
+      (∀ o ∈ tOps, noBarriers o) ∧ (∀ o ∈ eOps, noBarriers o)
+
+/-- Every barrier inside `op` executes only under uniform control flow
+(no barrier may appear at any nesting depth inside a `.branch false`). -/
 def uniformBarrier : CfgOp → Prop
   | .stmt _ => True
   | .barrier _ => True
@@ -77,8 +86,7 @@ def uniformBarrier : CfgOp → Prop
   | .branch true tOps eOps =>
       (∀ o ∈ tOps, uniformBarrier o) ∧ (∀ o ∈ eOps, uniformBarrier o)
   | .branch false tOps eOps =>
-      (∀ o ∈ tOps, match o with | .barrier _ => False | _ => uniformBarrier o) ∧
-      (∀ o ∈ eOps, match o with | .barrier _ => False | _ => uniformBarrier o)
+      (∀ o ∈ tOps, noBarriers o) ∧ (∀ o ∈ eOps, noBarriers o)
 
 theorem tmemStep_alloc_live :
     tmemStep .unallocated .alloc = some .live := rfl
@@ -120,5 +128,45 @@ theorem uniformBarrier_stmt (s : KernelStmt) :
 theorem uniformBarrier_barrier (b : BarrierKind) :
     uniformBarrier (.barrier b) := by
   simp [uniformBarrier]
+
+theorem noBarriers_imp_uniformBarrier (op : CfgOp) (h : noBarriers op) :
+    uniformBarrier op := by
+  match op with
+  | .stmt _ => simp [uniformBarrier]
+  | .barrier _ => simp [noBarriers] at h
+  | .tmem _ => simp [uniformBarrier]
+  | .branch true tOps eOps =>
+    simp only [noBarriers] at h
+    simp only [uniformBarrier]
+    exact ⟨fun o ho => noBarriers_imp_uniformBarrier o (h.1 o ho),
+           fun o ho => noBarriers_imp_uniformBarrier o (h.2 o ho)⟩
+  | .branch false _ _ =>
+    simp only [noBarriers] at h
+    simp only [uniformBarrier]
+    exact h
+
+theorem uniformBarrier_nonuniform_rejects_barrier (b : BarrierKind) :
+    ¬ uniformBarrier (.branch false [.barrier b] []) := by
+  simp [uniformBarrier, noBarriers]
+
+theorem uniformBarrier_nonuniform_rejects_nested_barrier (b : BarrierKind) :
+    ¬ uniformBarrier (.branch false [.branch true [.barrier b] []] []) := by
+  simp [uniformBarrier, noBarriers]
+
+theorem uniformBarrier_nonuniform_rejects_else_nested_barrier (b : BarrierKind) :
+    ¬ uniformBarrier (.branch false [] [.branch true [] [.barrier b]]) := by
+  simp [uniformBarrier, noBarriers]
+
+theorem tmem_validTrace_rejects_trailing_op (ops : List TmemOp) (op : TmemOp)
+    (h : tmemValidTrace ops) :
+    tmemTrace .unallocated (ops ++ [op]) = none := by
+  rw [tmemTrace_append .unallocated .deallocated ops [op] h]
+  simp [tmemTrace, tmem_no_use_after_free]
+
+theorem tmemValidTrace_nonempty (ops : List TmemOp) (h : tmemValidTrace ops) :
+    ops ≠ [] := by
+  intro hEmpty
+  subst hEmpty
+  simp [tmemValidTrace, tmemTrace] at h
 
 end AprenderLean.Core.Kernel

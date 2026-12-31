@@ -29,3 +29,17 @@ obligations:
     lean_theorem: AprenderLean.Core.Kernel.SimdAligned_mul
   - id: quant-block-bounds-of-padded
     lean_theorem: AprenderLean.Core.Kernel.QuantBlockBounds_of_padded
+  - id: kernel-no-oob-global-load-within
+    lean_theorem: AprenderLean.Core.Kernel.KernelNoOobGlobal_load_within
+  - id: kernel-no-oob-shared-store-within
+    lean_theorem: AprenderLean.Core.Kernel.KernelNoOobShared_store_within
+  - id: kernel-no-oob-tmem-load-within
+    lean_theorem: AprenderLean.Core.Kernel.KernelNoOobTmem_load_within
+  - id: kernel-writes-all-elems-of-tiled
+    lean_theorem: AprenderLean.Core.Kernel.KernelWritesAllElems_of_tiled
+  - id: uniform-barriers-rejects-nested-divergent
+    lean_theorem: AprenderLean.Core.Kernel.UniformBarriers_rejects_nested_divergent
+  - id: tmem-lifecycle-no-uaf
+    lean_theorem: AprenderLean.Core.Kernel.TmemLifecycle_no_uaf
+  - id: kernel-assert-redundant-of-var-le
+    lean_theorem: AprenderLean.Core.Kernel.KernelAssertRedundant_of_var_le

@@ -37,6 +37,23 @@ elab "apl_axioms_subset " roots:ident* : command => do
     else
       logErrorAt root m!"AXIOMS {n}: {extra} outside the pinned set"
 
+open Lean Elab Command in
+elab "apl_no_custom_axioms " prefixIdent:ident : command => do
+  let env ← getEnv
+  let pfx := prefixIdent.getId
+  let mut bad : Array (Name × Name) := #[]
+  for (declName, ci) in env.constants.map₁ do
+    if let .axiomInfo _ := ci then
+      if let some modIdx := env.getModuleIdxFor? declName then
+        if h : modIdx.toNat < env.header.moduleNames.size then
+          let modName := env.header.moduleNames[modIdx.toNat]
+          if modName == pfx || pfx.isPrefixOf modName then
+            bad := bad.push (declName, modName)
+  if !bad.isEmpty then
+    logErrorAt prefixIdent m!"FORBIDDEN-AXIOM {pfx}: {bad.toList}"
+
+apl_no_custom_axioms AprenderLeanMath
+
 apl_axioms_subset
   AprenderLean.Math.RVec.sum_nonneg
   AprenderLean.Math.RVec.sum_pos

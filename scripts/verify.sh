@@ -82,57 +82,19 @@ check_core_imports() {
   fi
 }
 
-check_axiom_decls() {
-  local pkg_name="$1" f="$2" rc=0
-  awk '
-    BEGIN { blk = 0; in_str = 0; in_guil = 0; hit = 0; L_G = "«"; R_G = "»"; gl = length(L_G) }
-    {
-      line = $0; out = ""; i = 1; len = length(line)
-      while (i <= len) {
-        c = substr(line, i, 1)
-        c2 = substr(line, i, 2)
-        c3 = substr(line, i, 3)
-        if (blk > 0) {
-          if (c3 == "/--" || c3 == "/-!") { blk++; i += 3 }
-          else if (c2 == "/-") { blk++; i += 2 }
-          else if (c2 == "-/") { blk--; i += 2 }
-          else { i++ }
-        } else if (in_str) {
-          if (c == "\\") { i += 2 }
-          else if (c == "\"") { in_str = 0; out = out " "; i++ }
-          else { i++ }
-        } else if (in_guil) {
-          if (substr(line, i, gl) == R_G) { in_guil = 0; out = out " "; i += gl }
-          else { i++ }
-        } else {
-          if (c2 == "--") { break }
-          else if (c3 == "/--" || c3 == "/-!") { blk++; out = out " "; i += 3 }
-          else if (c2 == "/-") { blk++; out = out " "; i += 2 }
-          else if (substr(line, i, gl) == L_G) { in_guil = 1; out = out " "; i += gl }
-          else if (c == "\"") { in_str = 1; out = out " "; i++ }
-          else if (c == "\047" && (i == 1 || substr(line, i - 1, 1) !~ /[A-Za-z0-9_\047]/)) {
-            if (i + 3 <= len && substr(line, i + 1, 1) == "\\" && substr(line, i + 3, 1) == "\047") {
-              out = out " "; i += 4
-            } else if (i + 2 <= len && substr(line, i + 1, 1) != "\047" && substr(line, i + 2, 1) == "\047") {
-              out = out " "; i += 3
-            } else {
-              out = out c; i++
-            }
-          } else { out = out c; i++ }
-        }
-      }
-      if (out ~ /(^|[^A-Za-z0-9_\047.])axiom([^A-Za-z0-9_\047]|$)/) {
-        hit = 1
-        exit
-      }
-    }
-    END { exit (hit ? 10 : 0) }
-  ' < "$f" || rc=$?
-  if [[ "$rc" -eq 10 ]]; then
-    die "$pkg_name: forbidden axiom declaration in $f"
-  elif [[ "$rc" -ne 0 ]]; then
-    die "$pkg_name: axiom scanner failed (rc=$rc) on $f"
-  fi
+check_module_imports() {
+  local pkg_dir="$1" pkg_name="$2" root_file="$1/$2.lean" f rel mod mod_re
+  if [[ ! -f "$root_file" ]]; then die "$pkg_name: missing root module $root_file"; fi
+  if [[ ! -d "$pkg_dir/$pkg_name" ]]; then return 0; fi
+  while IFS= read -r -d '' f; do
+    rel="${f#"$pkg_dir/$pkg_name/"}"
+    rel="${rel%.lean}"
+    mod="${pkg_name}.${rel//\//.}"
+    mod_re="${mod//./\\.}"
+    if ! grep -qE "^import[[:space:]]+${mod_re}([[:space:]]|$)" -- "$root_file"; then
+      die "$pkg_name: unimported module (missing from $root_file): $mod"
+    fi
+  done < <(find "$pkg_dir/$pkg_name" -type f -name '*.lean' -print0 2>/dev/null)
 }
 
 check_lean_sources() {
@@ -149,7 +111,6 @@ check_lean_sources() {
     if grep -nE '(^|[^A-Za-z0-9_])(sorry|admit|sorryAx|native_decide|ofReduceBool|trustCompiler|unsafe|implemented_by|extern)([^A-Za-z0-9_]|$)' -- "$f" | grep -vE '^[0-9]+:[[:space:]]*--' >/dev/null 2>&1; then
       die "$pkg_name: forbidden escape/trust token in $f"
     fi
-    check_axiom_decls "$pkg_name" "$f"
     if [[ "$pkg_name" == "AprenderLeanCore" ]]; then
       check_core_imports "$f"
     fi
@@ -171,7 +132,10 @@ check_coverage() {
     die "$pkg_name: anti-vacuity failure: found 0 Lean source files under $pkg_dir/$pkg_name"
   fi
 
-  # 1. 100% theorem -> Axioms.lean bijection
+  # 1. 100% theorem -> Axioms.lean bijection + kernel custom-axiom guard
+  if ! grep -qE "^apl_no_custom_axioms[[:space:]]+${pkg_name}([[:space:]]|$)" -- "$axioms_file"; then
+    die "$pkg_name: missing apl_no_custom_axioms ${pkg_name} in $axioms_file"
+  fi
   while IFS= read -r thm; do
     if [[ -z "$thm" ]]; then continue; fi
     thm_count=$((thm_count + 1))
@@ -210,6 +174,7 @@ check_coverage() {
     fi
   done < <(find "${scan_targets[@]}" -type f -name '*.lean' -exec grep -hE '^(noncomputable[[:space:]]+)?def[[:space:]]+[A-Za-z0-9_.]' {} + 2>/dev/null | awk '{if ($1=="noncomputable") print $3; else print $2}')
 
+  check_module_imports "$pkg_dir" "$pkg_name"
   printf 'verify: ok %s 100%% coverage (%d/%d theorems in Axioms.lean, %d/%d macros elaborated, %d/%d defs covered)\n' \
     "$pkg_name" "$thm_count" "$thm_count" "$macro_count" "$macro_count" "$def_count" "$def_count"
 }
@@ -282,6 +247,8 @@ verify_package() {
   printf 'verify: ok [%s] leanexport + leanchecker\n' "$root_mod"
 }
 
+PASS_COUNT=0
+
 assert_fail() {
   local want="$1" err
   shift
@@ -291,22 +258,24 @@ assert_fail() {
   if ! grep -qF -- "$want" <<< "$err"; then
     die "self-test: expected stderr '$want', got: $err"
   fi
+  PASS_COUNT=$((PASS_COUNT + 1))
 }
 
 run_self_test() {
   unset MAX_CORE_MS
+  PASS_COUNT=0
   local root eqroot fake_lake_ok fake_lake_warn fake_lake_ax fake_lake_chk
   _SELF_TEST_TMP="$(mktemp -d)"
   if [[ -z "$_SELF_TEST_TMP" || "$_SELF_TEST_TMP" == "/" ]]; then die "mktemp failed"; fi
   root="$_SELF_TEST_TMP/repo"
   mkdir -p "$root/core/AprenderLeanCore" "$root/math/AprenderLeanMath" "$root/empty/core" "$root/contracts/pv" "$root/scripts"
 
-  printf '%s\n' '-- root module' > "$root/core/AprenderLeanCore.lean"
+  printf '%s\n' 'import AprenderLeanCore.A' > "$root/core/AprenderLeanCore.lean"
   printf 'def helper (x : Nat) : Nat := x\ntheorem ok (x : Nat) : helper x = x := rfl\nmacro "m_ok" : tactic => `(tactic| trivial)\nexample : True := by m_ok\n' > "$root/core/AprenderLeanCore/A.lean"
-  printf '%s\n' '-- root module' > "$root/math/AprenderLeanMath.lean"
+  printf '%s\n' 'import AprenderLeanMath.A' > "$root/math/AprenderLeanMath.lean"
   printf 'theorem ok : True := trivial\n' > "$root/math/AprenderLeanMath/A.lean"
-  printf 'apl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
-  printf 'apl_axioms_subset\n  AprenderLean.Math.ok\n' > "$root/math/Axioms.lean"
+  printf 'apl_no_custom_axioms AprenderLeanCore\napl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
+  printf 'apl_no_custom_axioms AprenderLeanMath\napl_axioms_subset\n  AprenderLean.Math.ok\n' > "$root/math/Axioms.lean"
   cp -- "$SCRIPT_DIR/verify_contracts.sh" "$root/scripts/verify_contracts.sh"
   printf 'contract_id: PV-SELF-TEST\nobligations:\n  - id: o1\n    lean_theorem: AprenderLean.Core.ok\n' > "$root/contracts/pv/test.contract.yaml"
 
@@ -342,32 +311,6 @@ EOF
   assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   printf '@[inline, implemented_by foo]\ndef bad_ib : Nat := 0\n' > "$root/core/AprenderLeanCore/Bad.lean"
   assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
-  printf 'axiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
-  printf 'private noncomputable axiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
-  printf 'public axiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
-  printf 'meta axiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
-  printf '@[simp] axiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
-  printf 'open Nat in axiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
-  printf '/- c -/ axiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
-  printf 'axiom\n  fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
-  printf 'axiom«fake» : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
-  assert_fail "forbidden axiom declaration" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
-  printf 'def marker : String := "/-"\naxiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
-  printf 'def «/-» : Nat := 0\naxiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden axiom declaration" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
-  printf 'axiom fake : False\n' > "$root/math/AprenderLeanMath/Bad.lean"
-  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --math-only --skip-readme --lake "$fake_lake_ok"
-  rm -f -- "$root/math/AprenderLeanMath/Bad.lean"
   printf 'import Mathlib.Data.Real.Basic\n' > "$root/core/AprenderLeanCore/Bad.lean"
   assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   printf 'public import Mathlib.Data.Real.Basic\n' > "$root/core/AprenderLeanCore/Bad.lean"
@@ -388,7 +331,19 @@ EOF
   assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   printf 'theorem unpinned_root : True := trivial\n' > "$root/core/AprenderLeanCore.lean"
   assert_fail "uncovered theorem" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
-  printf '%s\n' '-- root module' > "$root/core/AprenderLeanCore.lean"
+  printf '%s\n' 'import AprenderLeanCore.A' > "$root/core/AprenderLeanCore.lean"
+
+  printf '%s\n' '-- unimported module' > "$root/core/AprenderLeanCore/OrphanMod.lean"
+  assert_fail "unimported module" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  rm -f -- "$root/core/AprenderLeanCore/OrphanMod.lean"
+
+  printf '%s\n' '-- unimported math module' > "$root/math/AprenderLeanMath/OrphanMod.lean"
+  assert_fail "unimported module" bash "$0" --root "$root" --math-only --skip-readme --lake "$fake_lake_ok"
+  rm -f -- "$root/math/AprenderLeanMath/OrphanMod.lean"
+
+  printf 'apl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
+  assert_fail "missing apl_no_custom_axioms" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'apl_no_custom_axioms AprenderLeanCore\napl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
 
   printf 'theorem unpinned : True := trivial\n' > "$root/core/AprenderLeanCore/Unpinned.lean"
   assert_fail "uncovered theorem" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
@@ -419,21 +374,14 @@ EOF
   mv -- "$_SELF_TEST_TMP/test.contract.yaml.bak" "$root/contracts/pv/test.contract.yaml"
 
   bash "$SCRIPT_DIR/verify_contracts.sh" --self-test >/dev/null
+  PASS_COUNT=$((PASS_COUNT + 1))
 
-  printf '%s\n' \
-    '-- import Mathlib.Data.Real.Basic' \
-    '/- /- nested -/ import Cslib.Foo -/' \
-    '-- axiom fake : False' \
-    '/- axiom fake_blk : False -/' \
-    '/- /- nested -/ axiom fake_nested : False -/' \
-    '/--/ axiom fake_doc : False -/' \
-    'example : String := "header' \
-    'axiom not_a_decl : Nat"' \
-    'example : String := "/-"' \
-    'example : Nat := let «axiom» := 0; «axiom»' >> "$root/core/AprenderLeanCore/A.lean"
+  printf '%s\n' '-- import Mathlib.Data.Real.Basic' '/- /- nested -/ import Cslib.Foo -/' >> "$root/core/AprenderLeanCore/A.lean"
   env -u MAX_CORE_MS bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
+  PASS_COUNT=$((PASS_COUNT + 1))
   env -u MAX_CORE_MS LC_ALL=C bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
-  printf 'verify: self-test ok (40 checks passed)\n'
+  PASS_COUNT=$((PASS_COUNT + 1))
+  printf 'verify: self-test ok (%d checks passed)\n' "$PASS_COUNT"
 }
 
 SCRIPT_DIR="$(dirname -- "${BASH_SOURCE[0]}")"

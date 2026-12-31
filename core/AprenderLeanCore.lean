@@ -27,3 +27,14 @@ import AprenderLeanCore.Optim.MuonMup
 import AprenderLeanCore.RLVR.BoundedReward
 import AprenderLeanCore.Security.ReceiptGate
 import AprenderLeanCore.Discrete.DiscreteCore
+import AprenderLeanCore.KV.PagedCache
+import AprenderLeanCore.Format.GgufLayout
+import AprenderLeanCore.Batch.ContinuousBatch
+import AprenderLeanCore.Token.BpeVocab
+import AprenderLeanCore.Decode.SpeculativeDecode
+import AprenderLeanCore.Parallel.TensorShard
+import AprenderLeanCore.MoE.TopKRouter
+import AprenderLeanCore.Quant.MixedPrecision
+import AprenderLeanCore.Grad.GradAccum
+import AprenderLeanCore.Attn.FlashTile
+import AprenderLeanCore.Lora.AdapterRank

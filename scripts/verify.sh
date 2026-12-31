@@ -370,7 +370,7 @@ assert_fail() {
 run_self_test() {
   unset MAX_CORE_MS
   PASS_COUNT=0
-  local root eqroot fake_lake_ok fake_lake_warn fake_lake_ax fake_lake_chk
+  local root eqroot nl_file fake_lake_ok fake_lake_warn fake_lake_ax fake_lake_chk
   _SELF_TEST_TMP="$(mktemp -d)"
   if [[ -z "$_SELF_TEST_TMP" || "$_SELF_TEST_TMP" == "/" ]]; then die "mktemp failed"; fi
   root="$_SELF_TEST_TMP/repo"
@@ -521,7 +521,6 @@ EOF
   assert_fail "invalid Lean module path segment" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   rm -f -- "$root/core/AprenderLeanCore/A[1].lean"
 
-  local nl_file
   nl_file="$root/core/AprenderLeanCore/A"$'\n'"Evil.lean"
   printf '%s\n' '-- newline basename' > "$nl_file"
   assert_fail "newline in .lean path forbidden" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"

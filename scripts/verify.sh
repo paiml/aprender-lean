@@ -457,41 +457,41 @@ EOF
   printf '#!/usr/bin/env bash\ncase "$1" in build) echo "ok" ;; env) case "$2" in lean) exec "%s" "$@" ;; leanexport) echo "x" ;; leanchecker) exit 1 ;; esac ;; esac\n' "$fake_lake_ok" > "$fake_lake_chk"
   chmod 0755 "$fake_lake_ok" "$fake_lake_warn" "$fake_lake_ax" "$fake_lake_chk"
 
-  assert_fail "package directory missing" bash "$0" --root "$_SELF_TEST_TMP/missing" --core-only --skip-readme --lake "$fake_lake_ok"
-  assert_fail "anti-vacuity failure: found 0 Lean source files" bash "$0" --root "$root/empty" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "package directory missing" bash "$0" --root "$_SELF_TEST_TMP/missing" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
+  assert_fail "anti-vacuity failure: found 0 Lean source files" bash "$0" --root "$root/empty" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
 
   printf 'theorem bad : False := sorry\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   printf 'theorem bad_nd : True := by native_decide\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   printf '@[inline, implemented_by foo]\ndef bad_ib : Nat := 0\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   printf 'import Mathlib.Data.Real.Basic\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   printf 'public import Mathlib.Data.Real.Basic\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden Mathlib/Cslib import" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "forbidden Mathlib/Cslib import" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   printf '/- c -/ import /- n -/\n  «Mathlib».Foo\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden Mathlib/Cslib import" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "forbidden Mathlib/Cslib import" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   printf 'import«Mathlib».Data.Real.Basic\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   printf 'import all Cslib.Automata.DA\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   printf 'import «Init»import Mathlib.Data.Real.Basic\n' > "$root/core/AprenderLeanCore/Bad.lean"
-  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   eqroot="$_SELF_TEST_TMP/dir=eq"; cp -a "$root" "$eqroot"
-  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$eqroot" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "forbidden Mathlib/Cslib import" env LC_ALL=C bash "$0" --root "$eqroot" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   rm -f -- "$root/core/AprenderLeanCore/Bad.lean"
 
   printf 'theorem bad_root : False := sorry\n' > "$root/core/AprenderLeanCore.lean"
-  assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   printf 'theorem unpinned_root : True := trivial\n' > "$root/core/AprenderLeanCore.lean"
-  assert_fail "uncovered theorem" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "uncovered theorem" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   printf '%s\n' 'import AprenderLeanCore.A' > "$root/core/AprenderLeanCore.lean"
 
   printf '%s\n' '-- unimported module' > "$root/core/AprenderLeanCore/OrphanMod.lean"
-  assert_fail "unimported module" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "unimported module" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   printf '%s\n' 'import AprenderLeanCore.A' '/-' 'import AprenderLeanCore.OrphanMod' '-/' > "$root/core/AprenderLeanCore.lean"
-  assert_fail "unimported module" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "unimported module" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   printf '%s\n' 'import AprenderLeanCore.A' > "$root/core/AprenderLeanCore.lean"
   rm -f -- "$root/core/AprenderLeanCore/OrphanMod.lean"
 
@@ -500,7 +500,7 @@ EOF
   rm -f -- "$root/math/AprenderLeanMath/OrphanMod.lean"
 
   printf '%s\n' '-- stray file' > "$root/core/Orphan.lean"
-  assert_fail "stray .lean file" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "stray .lean file" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   rm -f -- "$root/core/Orphan.lean"
 
   mkdir -p "$root/math/Scratch"
@@ -510,65 +510,68 @@ EOF
   rmdir -- "$root/math/Scratch"
 
   ln -s "$root/core/AprenderLeanCore/A.lean" "$root/core/AprenderLeanCore/Link.lean"
-  assert_fail "symlinked .lean path forbidden" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "symlinked .lean path forbidden" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   rm -f -- "$root/core/AprenderLeanCore/Link.lean"
 
   printf '%s\n' '-- dotted basename' > "$root/core/AprenderLeanCore/Foo.Bar.lean"
-  assert_fail "invalid Lean module path segment" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "invalid Lean module path segment" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   rm -f -- "$root/core/AprenderLeanCore/Foo.Bar.lean"
 
   printf '%s\n' '-- regex metachar basename' > "$root/core/AprenderLeanCore/A[1].lean"
-  assert_fail "invalid Lean module path segment" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "invalid Lean module path segment" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   rm -f -- "$root/core/AprenderLeanCore/A[1].lean"
 
   nl_file="$root/core/AprenderLeanCore/A"$'\n'"Evil.lean"
   printf '%s\n' '-- newline basename' > "$nl_file"
-  assert_fail "newline in .lean path forbidden" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "newline in .lean path forbidden" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   rm -f -- "$nl_file"
 
   printf 'import AprenderLeanCore\napl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
-  assert_fail "missing apl_no_custom_axioms" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "missing apl_no_custom_axioms" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   printf 'import AprenderLeanCore\n/-\napl_no_custom_axioms AprenderLeanCore\n-/\napl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
-  assert_fail "kernel emitted 0 APL-LOADED-MODULE entries" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "kernel emitted 0 APL-LOADED-MODULE entries" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   printf 'apl_no_custom_axioms AprenderLeanCore\napl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
-  assert_fail "Axioms.lean failed" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "Axioms.lean failed" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   printf 'import AprenderLeanCore\napl_no_custom_axioms AprenderLeanCore\napl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
 
   printf 'theorem unpinned : True := trivial\n' > "$root/core/AprenderLeanCore/Unpinned.lean"
-  assert_fail "uncovered theorem" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "uncovered theorem" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   rm -f -- "$root/core/AprenderLeanCore/Unpinned.lean"
 
   printf 'macro "m_dead" : tactic => `(tactic| trivial)\n' > "$root/core/AprenderLeanCore/DeadMacro.lean"
-  assert_fail "uncovered tactic macro" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "uncovered tactic macro" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   rm -f -- "$root/core/AprenderLeanCore/DeadMacro.lean"
 
   printf 'def orphanDef (x : Nat) : Nat := x\n' > "$root/core/AprenderLeanCore/Orphan.lean"
-  assert_fail "uncovered definition" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "uncovered definition" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   rm -f -- "$root/core/AprenderLeanCore/Orphan.lean"
 
-  assert_fail "warnings are forbidden" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_warn"
-  assert_fail "exceeded Core build budget" bash "$0" --root "$root" --core-only --skip-readme --max-core-ms 0 --lake "$fake_lake_ok"
-  assert_fail "invalid --max-core-ms" bash "$0" --root "$root" --core-only --skip-readme --max-core-ms 08 --lake "$fake_lake_ok"
-  assert_fail "Axioms.lean failed" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ax"
-  assert_fail "leanchecker failed" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_chk"
-  assert_fail "missing scripts/verify_readme.sh" bash "$0" --root "$root" --core-only --lake "$fake_lake_ok"
+  assert_fail "warnings are forbidden" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_warn"
+  assert_fail "exceeded Core build budget" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --max-core-ms 0 --lake "$fake_lake_ok"
+  assert_fail "invalid --max-core-ms" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --max-core-ms 08 --lake "$fake_lake_ok"
+  assert_fail "Axioms.lean failed" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ax"
+  assert_fail "leanchecker failed" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_chk"
+  assert_fail "missing scripts/check_kernel_bugs.sh" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "missing scripts/verify_readme.sh" bash "$0" --root "$root" --core-only --skip-kernel-bugs --lake "$fake_lake_ok"
 
   mv -- "$root/scripts/verify_contracts.sh" "$root/scripts/verify_contracts.sh.bak"
-  assert_fail "missing scripts/verify_contracts.sh" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "missing scripts/verify_contracts.sh" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   mv -- "$root/scripts/verify_contracts.sh.bak" "$root/scripts/verify_contracts.sh"
 
   cp -- "$root/contracts/pv/test.contract.yaml" "$_SELF_TEST_TMP/test.contract.yaml.bak"
   printf 'contract_id: PV-TEST-BAD\nobligations:\n  - id: o_bad\n    lean_theorem: AprenderLean.Core.nope\n' > "$root/contracts/pv/test.contract.yaml"
-  assert_fail "unverified lean_theorem" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "unverified lean_theorem" bash "$0" --root "$root" --core-only --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok"
   mv -- "$_SELF_TEST_TMP/test.contract.yaml.bak" "$root/contracts/pv/test.contract.yaml"
 
   bash "$SCRIPT_DIR/verify_contracts.sh" --self-test >/dev/null
   PASS_COUNT=$((PASS_COUNT + 1))
+  bash "$SCRIPT_DIR/check_kernel_bugs.sh" --self-test >/dev/null
+  PASS_COUNT=$((PASS_COUNT + 1))
 
   printf '%s\n' '-- import Mathlib.Data.Real.Basic' '/- /- nested -/ import Cslib.Foo -/' >> "$root/core/AprenderLeanCore/A.lean"
-  env -u MAX_CORE_MS bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
+  env -u MAX_CORE_MS bash "$0" --root "$root" --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok" >/dev/null
   PASS_COUNT=$((PASS_COUNT + 1))
-  env -u MAX_CORE_MS LC_ALL=C bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
+  env -u MAX_CORE_MS LC_ALL=C bash "$0" --root "$root" --skip-readme --skip-kernel-bugs --lake "$fake_lake_ok" >/dev/null
   PASS_COUNT=$((PASS_COUNT + 1))
   printf 'verify: self-test ok (%d checks passed)\n' "$PASS_COUNT"
 }
@@ -581,6 +584,7 @@ CORE_ONLY=0
 MATH_ONLY=0
 SELF_TEST=0
 SKIP_README=0
+SKIP_KERNEL_BUGS=0
 
 while [[ "$#" -gt 0 ]]; do
   case "$1" in
@@ -590,6 +594,7 @@ while [[ "$#" -gt 0 ]]; do
     --core-only) CORE_ONLY=1; shift ;;
     --math-only) MATH_ONLY=1; shift ;;
     --skip-readme) SKIP_README=1; shift ;;
+    --skip-kernel-bugs) SKIP_KERNEL_BUGS=1; shift ;;
     --self-test) SELF_TEST=1; shift ;;
     *) die "unknown argument: $1" ;;
   esac
@@ -607,6 +612,12 @@ case "$MAX_CORE_MS" in
 esac
 if ! command -v "$LAKE_BIN" >/dev/null 2>&1; then die "lake binary not found: $LAKE_BIN"; fi
 if [[ "$MATH_ONLY" -eq 0 ]]; then verify_package "$ROOT" "$ROOT/core" "AprenderLeanCore" "core/Axioms.lean" "$LAKE_BIN"; fi
+if [[ "$MATH_ONLY" -eq 0 && "$SKIP_KERNEL_BUGS" -eq 0 ]]; then
+  if [[ ! -f "$ROOT/scripts/check_kernel_bugs.sh" ]]; then
+    die "missing scripts/check_kernel_bugs.sh"
+  fi
+  bash "$ROOT/scripts/check_kernel_bugs.sh" --root "$ROOT" --lake "$LAKE_BIN"
+fi
 if [[ "$CORE_ONLY" -eq 0 ]]; then verify_package "$ROOT/math" "$ROOT/math" "AprenderLeanMath" "Axioms.lean" "$LAKE_BIN"; fi
 if [[ ! -f "$ROOT/scripts/verify_contracts.sh" ]]; then
   die "missing scripts/verify_contracts.sh"

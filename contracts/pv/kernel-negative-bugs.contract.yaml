@@ -1,0 +1,39 @@
+contract_id: PV-KERNEL-BUGS-001
+module: AprenderLeanCore.Kernel.NegativeBugs.GpuSyncBugs
+obligations:
+  - id: neg-gpu-divergent-bar-sync
+    lean_theorem: AprenderLean.Core.Kernel.gpu_bug_01_divergent_bar_sync
+  - id: neg-gpu-divergent-nested-tg
+    lean_theorem: AprenderLean.Core.Kernel.gpu_bug_03_divergent_threadgroup_barrier
+  - id: neg-gpu-divergent-cluster-rendezvous
+    lean_theorem: AprenderLean.Core.Kernel.gpu_bug_11_divergent_cluster_rendezvous
+  - id: neg-gpu-shared-store-missing-bar
+    lean_theorem: AprenderLean.Core.Kernel.gpu_bug_12_shared_store_missing_bar_sync
+  - id: neg-gpu-cp-async-missing-wait
+    lean_theorem: AprenderLean.Core.Kernel.gpu_bug_14_cp_async_commit_missing_wait
+  - id: neg-gpu-tmem-uaf-load
+    lean_theorem: AprenderLean.Core.Kernel.gpu_bug_26_tmem_use_after_free_load
+  - id: neg-gpu-tmem-branch-mismatch
+    lean_theorem: AprenderLean.Core.Kernel.gpu_bug_30_tmem_branch_lifecycle_mismatch
+  - id: neg-gpu-global-oob
+    lean_theorem: AprenderLean.Core.Kernel.gpu_bug_31_global_load_oob
+  - id: neg-gpu-shared-race
+    lean_theorem: AprenderLean.Core.Kernel.gpu_bug_42_shared_write_read_race
+  - id: neg-gpu-missing-coverage
+    lean_theorem: AprenderLean.Core.Kernel.gpu_bug_44_missing_last_elem_coverage
+  - id: neg-cal-global-exact
+    lean_theorem: AprenderLean.Core.Kernel.cal_probe_01_global_cap_exact_vs_plus_one
+  - id: neg-cal-sym-div-zero
+    lean_theorem: AprenderLean.Core.Kernel.cal_probe_06_sym_div_zero_lo_rejected_vs_pos_lo
+  - id: neg-cal-affine-stride
+    lean_theorem: AprenderLean.Core.Kernel.cal_probe_08_affine_loop_width_eq_stride_vs_plus_one
+  - id: neg-cal-quant-exact
+    lean_theorem: AprenderLean.Core.Kernel.cal_probe_10_quant_buf_exact_vs_minus_one
+  - id: neg-cpu-avx2-tail
+    lean_theorem: AprenderLean.Core.Kernel.cpu_bug_01_avx2_tail_floor_div_miss
+  - id: neg-cpu-rayon-overlap
+    lean_theorem: AprenderLean.Core.Kernel.cpu_bug_08_rayon_chunk_overlap
+  - id: neg-cpu-q4k-buf
+    lean_theorem: AprenderLean.Core.Kernel.cpu_bug_11_q4_k_undersized_buffer
+  - id: neg-cpu-wgsl-divergent
+    lean_theorem: AprenderLean.Core.Kernel.cpu_bug_14_wgsl_divergent_workgroup_barrier

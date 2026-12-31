@@ -1,0 +1,13 @@
+contract_id: PV-PRETRAIN-001
+module: AprenderLeanCore.Data.LinearCursor
+obligations:
+  - id: cursor-of-linear-valid
+    lean_theorem: AprenderLean.Core.Data.ofLinear_valid
+  - id: cursor-advance-valid
+    lean_theorem: AprenderLean.Core.Data.advance_valid
+  - id: cursor-to-of-linear
+    lean_theorem: AprenderLean.Core.Data.toLinear_ofLinear
+  - id: cursor-of-to-linear
+    lean_theorem: AprenderLean.Core.Data.ofLinear_toLinear
+  - id: cursor-resume-equiv
+    lean_theorem: AprenderLean.Core.Data.resume_equiv_continuous

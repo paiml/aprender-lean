@@ -1,0 +1,27 @@
+contract_id: PV-MOE-001
+module: AprenderLeanCore.MoE.TopKRouter
+obligations:
+  - id: validRoute-expert-lt
+    lean_theorem: AprenderLean.Core.MoE.validRoute_expert_lt
+  - id: validRoute-nonempty
+    lean_theorem: AprenderLean.Core.MoE.validRoute_nonempty
+  - id: validRoute-length-le-numExperts
+    lean_theorem: AprenderLean.Core.MoE.validRoute_length_le_numExperts
+  - id: admittedCount-le-cap
+    lean_theorem: AprenderLean.Core.MoE.admittedCount_le_cap
+  - id: admittedCount-le-load
+    lean_theorem: AprenderLean.Core.MoE.admittedCount_le_load
+  - id: admitted-add-dropped-eq-load
+    lean_theorem: AprenderLean.Core.MoE.admitted_add_dropped_eq_load
+  - id: droppedCount-eq-zero-iff
+    lean_theorem: AprenderLean.Core.MoE.droppedCount_eq_zero_iff
+  - id: sumList-append
+    lean_theorem: AprenderLean.Core.MoE.sumList_append
+  - id: totalAdmitted-le-capacity-ceiling
+    lean_theorem: AprenderLean.Core.MoE.totalAdmitted_le_capacity_ceiling
+  - id: totalAdmitted-add-totalDropped-eq-sumList
+    lean_theorem: AprenderLean.Core.MoE.totalAdmitted_add_totalDropped_eq_sumList
+  - id: totalDropped-eq-zero-iff
+    lean_theorem: AprenderLean.Core.MoE.totalDropped_eq_zero_iff
+  - id: totalRoutedAssignments-mono
+    lean_theorem: AprenderLean.Core.MoE.totalRoutedAssignments_mono

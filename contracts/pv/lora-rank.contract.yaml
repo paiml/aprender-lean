@@ -1,0 +1,27 @@
+contract_id: PV-LORA-001
+module: AprenderLeanCore.Lora.AdapterRank
+obligations:
+  - id: adapterParams-eq-sum-factors
+    lean_theorem: AprenderLean.Core.Lora.adapterParams_eq_sum_factors
+  - id: strictCompression-of-two-rank-lt
+    lean_theorem: AprenderLean.Core.Lora.strictCompression_of_two_rank_lt
+  - id: strictCompression-implies-rank-lt-dims
+    lean_theorem: AprenderLean.Core.Lora.strictCompression_implies_rank_lt_dims
+  - id: adapterParams-mono-rank
+    lean_theorem: AprenderLean.Core.Lora.adapterParams_mono_rank
+  - id: adapterParams-rank-zero
+    lean_theorem: AprenderLean.Core.Lora.adapterParams_rank_zero
+  - id: adapterFactor-inner-dim-match
+    lean_theorem: AprenderLean.Core.Lora.adapterFactor_inner_dim_match
+  - id: mergedShape-preserves-base-dims
+    lean_theorem: AprenderLean.Core.Lora.mergedShape_preserves_base_dims
+  - id: updateAdapter-preserves-baseParams
+    lean_theorem: AprenderLean.Core.Lora.updateAdapter_preserves_baseParams
+  - id: updateAdapter-preserves-totalLayerParams
+    lean_theorem: AprenderLean.Core.Lora.updateAdapter_preserves_totalLayerParams
+  - id: setSlot-isolates-other-slots
+    lean_theorem: AprenderLean.Core.Lora.setSlot_isolates_other_slots
+  - id: registerAdapterCount-le-maxSlots
+    lean_theorem: AprenderLean.Core.Lora.registerAdapterCount_le_maxSlots
+  - id: lookupSlot-after-setSlot
+    lean_theorem: AprenderLean.Core.Lora.lookupSlot_after_setSlot

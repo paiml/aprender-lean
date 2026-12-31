@@ -1,0 +1,27 @@
+contract_id: PV-BATCH-001
+module: AprenderLeanCore.Batch.ContinuousBatch
+obligations:
+  - id: canAdmit-iff
+    lean_theorem: AprenderLean.Core.Batch.canAdmit_iff
+  - id: canAdmit-seqs-le-maxBatch
+    lean_theorem: AprenderLean.Core.Batch.canAdmit_seqs_le_maxBatch
+  - id: canAdmit-tokens-le-maxTokens
+    lean_theorem: AprenderLean.Core.Batch.canAdmit_tokens_le_maxTokens
+  - id: token-budget-conservation
+    lean_theorem: AprenderLean.Core.Batch.token_budget_conservation
+  - id: canAdmit-mono-budget
+    lean_theorem: AprenderLean.Core.Batch.canAdmit_mono_budget
+  - id: canAdmit-of-admitRequest
+    lean_theorem: AprenderLean.Core.Batch.canAdmit_of_admitRequest
+  - id: canAdmit-single-decode-liveness
+    lean_theorem: AprenderLean.Core.Batch.canAdmit_single_decode_liveness
+  - id: advanceDecodeLen-le-maxSeqLen
+    lean_theorem: AprenderLean.Core.Batch.advanceDecodeLen_le_maxSeqLen
+  - id: advanceDecodeLen-strict-progress
+    lean_theorem: AprenderLean.Core.Batch.advanceDecodeLen_strict_progress
+  - id: isFinished-iff
+    lean_theorem: AprenderLean.Core.Batch.isFinished_iff
+  - id: evictFinished-lt-of-pos
+    lean_theorem: AprenderLean.Core.Batch.evictFinished_lt_of_pos
+  - id: evictFinished-preserves-le-maxBatch
+    lean_theorem: AprenderLean.Core.Batch.evictFinished_preserves_le_maxBatch

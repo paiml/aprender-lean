@@ -1,0 +1,27 @@
+contract_id: PV-SPEC-001
+module: AprenderLeanCore.Decode.SpeculativeDecode
+obligations:
+  - id: acceptedPrefixLen-le-draft
+    lean_theorem: AprenderLean.Core.Decode.acceptedPrefixLen_le_draft
+  - id: acceptedPrefixLen-le-target
+    lean_theorem: AprenderLean.Core.Decode.acceptedPrefixLen_le_target
+  - id: acceptedPrefixLen-eq-of-eq
+    lean_theorem: AprenderLean.Core.Decode.acceptedPrefixLen_eq_of_eq
+  - id: acceptedPrefixLen-symm
+    lean_theorem: AprenderLean.Core.Decode.acceptedPrefixLen_symm
+  - id: one-le-emittedTokens
+    lean_theorem: AprenderLean.Core.Decode.one_le_emittedTokens
+  - id: emittedTokens-le-draft-succ
+    lean_theorem: AprenderLean.Core.Decode.emittedTokens_le_draft_succ
+  - id: kvLenAfter-gt-base
+    lean_theorem: AprenderLean.Core.Decode.kvLenAfter_gt_base
+  - id: kvLenAfter-le-max
+    lean_theorem: AprenderLean.Core.Decode.kvLenAfter_le_max
+  - id: kvLenAfter-eq-base-add-emitted
+    lean_theorem: AprenderLean.Core.Decode.kvLenAfter_eq_base_add_emitted
+  - id: accepted-add-rollback-eq-draft
+    lean_theorem: AprenderLean.Core.Decode.accepted_add_rollback_eq_draft
+  - id: emittedPrefix-eq-target-take
+    lean_theorem: AprenderLean.Core.Decode.emittedPrefix_eq_target_take
+  - id: le-acceptedPrefixLen-of-take-eq
+    lean_theorem: AprenderLean.Core.Decode.le_acceptedPrefixLen_of_take_eq

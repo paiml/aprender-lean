@@ -193,3 +193,23 @@ apl_axioms_subset
   AprenderLean.Core.Optim.nsCubicNum_le_two_cube
   AprenderLean.Core.Optim.nsCubicNum_ge_linear
   AprenderLean.Core.Optim.nsCubicStep_le_scale
+  AprenderLean.Core.RLVR.gateReward_le_1000
+  AprenderLean.Core.RLVR.gateReward_fail_zero
+  AprenderLean.Core.RLVR.left_gate_fail_zeroes
+  AprenderLean.Core.RLVR.right_gate_fail_zeroes
+  AprenderLean.Core.RLVR.combineGates_comm
+  AprenderLean.Core.RLVR.allGatesPass_false_zeroes
+  AprenderLean.Core.Security.approved_implies_full_integrity
+  AprenderLean.Core.Security.telemetry_rejects_receipt
+  AprenderLean.Core.Security.skipped_test_rejects_receipt
+  AprenderLean.Core.Security.byte_drop_rejects_receipt
+  AprenderLean.Core.Security.hash_mismatch_rejects_receipt
+  AprenderLean.Core.Security.failed_pv_rejects_receipt
+  AprenderLean.Core.Discrete.modCongr_refl
+  AprenderLean.Core.Discrete.modCongr_add
+  AprenderLean.Core.Discrete.modCongr_mul
+  AprenderLean.Core.Discrete.modCongr_pow
+  AprenderLean.Core.Discrete.dvd_add_iff_right_of_dvd
+  AprenderLean.Core.Discrete.gcd_dvd_add
+  AprenderLean.Core.Discrete.two_mul_triSum
+  AprenderLean.Core.Discrete.triSum_succ

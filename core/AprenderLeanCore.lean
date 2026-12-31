@@ -34,3 +34,7 @@ import AprenderLeanCore.Token.BpeVocab
 import AprenderLeanCore.Decode.SpeculativeDecode
 import AprenderLeanCore.Parallel.TensorShard
 import AprenderLeanCore.MoE.TopKRouter
+import AprenderLeanCore.Quant.MixedPrecision
+import AprenderLeanCore.Grad.GradAccum
+import AprenderLeanCore.Attn.FlashTile
+import AprenderLeanCore.Lora.AdapterRank

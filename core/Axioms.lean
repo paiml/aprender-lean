@@ -213,3 +213,39 @@ apl_axioms_subset
   AprenderLean.Core.Discrete.gcd_dvd_add
   AprenderLean.Core.Discrete.two_mul_triSum
   AprenderLean.Core.Discrete.triSum_succ
+  AprenderLean.Core.KV.physSlot_lt_totalSlots
+  AprenderLean.Core.KV.physSlot_div
+  AprenderLean.Core.KV.physSlot_mod
+  AprenderLean.Core.KV.physSlot_injective
+  AprenderLean.Core.KV.canEvict_iff
+  AprenderLean.Core.KV.acquireRef_blocks_evict
+  AprenderLean.Core.KV.releaseRef_acquireRef
+  AprenderLean.Core.KV.releaseRef_le_self
+  AprenderLean.Core.KV.releaseRef_blocks_evict_of_gt_one
+  AprenderLean.Core.KV.kvCacheBytes_mono_blocks
+  AprenderLean.Core.KV.kvCacheBytes_mono_blockSize
+  AprenderLean.Core.KV.kvCacheBytes_pos
+  AprenderLean.Core.Format.ggufPadOffset_ge
+  AprenderLean.Core.Format.ggufPadOffset_dvd
+  AprenderLean.Core.Format.ggufPadOffset_lt_add
+  AprenderLean.Core.Format.ggufPadOffset_eq_self_of_dvd
+  AprenderLean.Core.Format.ggufPadOffset_idempotent
+  AprenderLean.Core.Format.ggufPadOffset_mono
+  AprenderLean.Core.Format.nextTensorOffset_disjoint
+  AprenderLean.Core.Format.nextTensorOffset_strict_mono
+  AprenderLean.Core.Format.nextTensorOffset_dvd
+  AprenderLean.Core.Format.tensorSlice_byteAddr_lt
+  AprenderLean.Core.Format.tensorSlice_subSlice_inBounds
+  AprenderLean.Core.Format.tensorSlice_consecutive_disjoint
+  AprenderLean.Core.Batch.canAdmit_iff
+  AprenderLean.Core.Batch.canAdmit_seqs_le_maxBatch
+  AprenderLean.Core.Batch.canAdmit_tokens_le_maxTokens
+  AprenderLean.Core.Batch.token_budget_conservation
+  AprenderLean.Core.Batch.canAdmit_mono_budget
+  AprenderLean.Core.Batch.canAdmit_of_admitRequest
+  AprenderLean.Core.Batch.canAdmit_single_decode_liveness
+  AprenderLean.Core.Batch.advanceDecodeLen_le_maxSeqLen
+  AprenderLean.Core.Batch.advanceDecodeLen_strict_progress
+  AprenderLean.Core.Batch.isFinished_iff
+  AprenderLean.Core.Batch.evictFinished_lt_of_pos
+  AprenderLean.Core.Batch.evictFinished_preserves_le_maxBatch

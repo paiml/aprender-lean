@@ -1,0 +1,31 @@
+contract_id: PV-KERNEL-IR-001
+module: AprenderLeanCore.Kernel.Contracts
+obligations:
+  - id: kernel-no-oob-global-mono
+    lean_theorem: AprenderLean.Core.Kernel.KernelNoOobGlobal_mono
+  - id: kernel-no-oob-shared-mono
+    lean_theorem: AprenderLean.Core.Kernel.KernelNoOobShared_mono
+  - id: kernel-no-oob-tmem-mono
+    lean_theorem: AprenderLean.Core.Kernel.KernelNoOobTmem_mono
+  - id: kernel-disjoint-writes-symm
+    lean_theorem: AprenderLean.Core.Kernel.KernelDisjointWrites_symm
+  - id: kernel-no-shared-race-of-disjoint
+    lean_theorem: AprenderLean.Core.Kernel.KernelNoSharedRace_of_disjoint
+  - id: kernel-writes-all-elems-of-cover
+    lean_theorem: AprenderLean.Core.Kernel.KernelWritesAllElems_of_cover
+  - id: uniform-barriers-nil
+    lean_theorem: AprenderLean.Core.Kernel.UniformBarriers_nil
+  - id: uniform-barriers-cons
+    lean_theorem: AprenderLean.Core.Kernel.UniformBarriers_cons
+  - id: tmem-lifecycle-alloc-dealloc
+    lean_theorem: AprenderLean.Core.Kernel.TmemLifecycle_alloc_dealloc
+  - id: kernel-no-oob-cluster-rank-mono
+    lean_theorem: AprenderLean.Core.Kernel.KernelNoOobClusterRank_mono
+  - id: kernel-assert-redundant-of-valid
+    lean_theorem: AprenderLean.Core.Kernel.KernelAssertRedundant_of_valid
+  - id: simd-tail-coverage-exact
+    lean_theorem: AprenderLean.Core.Kernel.SimdTailCoverage_exact
+  - id: simd-aligned-mul
+    lean_theorem: AprenderLean.Core.Kernel.SimdAligned_mul
+  - id: quant-block-bounds-of-padded
+    lean_theorem: AprenderLean.Core.Kernel.QuantBlockBounds_of_padded

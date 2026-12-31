@@ -378,3 +378,36 @@ apl_axioms_subset
   AprenderLean.Core.Lora.setSlot_isolates_other_slots
   AprenderLean.Core.Lora.registerAdapterCount_le_maxSlots
   AprenderLean.Core.Lora.lookupSlot_after_setSlot
+  AprenderLean.Core.Kernel.AccessSpan.endAddr_ge_base
+  AprenderLean.Core.Kernel.AccessSpan.within_mono
+  AprenderLean.Core.Kernel.AccessSpan.within_of_subspan
+  AprenderLean.Core.Kernel.AccessSpan.disjoint_symm
+  AprenderLean.Core.Kernel.evalReqExpr_const
+  AprenderLean.Core.Kernel.evalReqCmp_le_refl
+  AprenderLean.Core.Kernel.evalReqCmp_eq_refl
+  AprenderLean.Core.Kernel.evalReqCmp_lt_implies_le
+  AprenderLean.Core.Kernel.evalReqPred_const_le
+  AprenderLean.Core.Kernel.Reachable.trans
+  AprenderLean.Core.Kernel.Reachable.pc_mono
+  AprenderLean.Core.Kernel.tmemStep_alloc_live
+  AprenderLean.Core.Kernel.tmemStep_dealloc_done
+  AprenderLean.Core.Kernel.tmemStep_use_live
+  AprenderLean.Core.Kernel.tmemTrace_append
+  AprenderLean.Core.Kernel.tmemValidTrace_alloc_use_dealloc
+  AprenderLean.Core.Kernel.tmem_no_use_after_free
+  AprenderLean.Core.Kernel.uniformBarrier_stmt
+  AprenderLean.Core.Kernel.uniformBarrier_barrier
+  AprenderLean.Core.Kernel.KernelNoOobGlobal_mono
+  AprenderLean.Core.Kernel.KernelNoOobShared_mono
+  AprenderLean.Core.Kernel.KernelNoOobTmem_mono
+  AprenderLean.Core.Kernel.KernelDisjointWrites_symm
+  AprenderLean.Core.Kernel.KernelNoSharedRace_of_disjoint
+  AprenderLean.Core.Kernel.KernelWritesAllElems_of_cover
+  AprenderLean.Core.Kernel.UniformBarriers_nil
+  AprenderLean.Core.Kernel.UniformBarriers_cons
+  AprenderLean.Core.Kernel.TmemLifecycle_alloc_dealloc
+  AprenderLean.Core.Kernel.KernelNoOobClusterRank_mono
+  AprenderLean.Core.Kernel.KernelAssertRedundant_of_valid
+  AprenderLean.Core.Kernel.SimdTailCoverage_exact
+  AprenderLean.Core.Kernel.SimdAligned_mul
+  AprenderLean.Core.Kernel.QuantBlockBounds_of_padded

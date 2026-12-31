@@ -23,6 +23,9 @@ import AprenderLeanCore.Config.Budget
 import AprenderLeanCore.State.AtomicCommit
 import AprenderLeanCore.Mask.CausalDoc
 import AprenderLeanCore.Kernel.ChunkWindow
+import AprenderLeanCore.Kernel.Program
+import AprenderLeanCore.Kernel.ControlFlow
+import AprenderLeanCore.Kernel.Contracts
 import AprenderLeanCore.Optim.MuonMup
 import AprenderLeanCore.RLVR.BoundedReward
 import AprenderLeanCore.Security.ReceiptGate

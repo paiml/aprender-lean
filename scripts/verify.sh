@@ -85,7 +85,15 @@ check_core_imports() {
 
 is_valid_lean_ident() {
   local seg="$1"
-  printf '%s\n' "$seg" | LC_ALL=C grep -qE '^[A-Za-z_][A-Za-z0-9_]*$'
+  case "$seg" in
+    ""|*$'\n'*) return 1 ;;
+    [ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_]*)
+      case "$seg" in
+        *[!ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_]*) return 1 ;;
+        *) return 0 ;;
+      esac ;;
+    *) return 1 ;;
+  esac
 }
 
 check_package_tree() {
@@ -111,6 +119,9 @@ check_package_tree() {
       die "$pkg_name: non-regular .lean path forbidden: $f"
     fi
     rel="${f#"$src_dir/"}"
+    case "$rel" in
+      *$'\n'*) die "$pkg_name: newline in .lean path forbidden" ;;
+    esac
     if [[ "$rel" == "$pkg_name.lean" ]]; then
       printf '%s\n' "$pkg_name" >> "$unsorted"
     elif [[ "$rel" == "Axioms.lean" || "$rel" == "lakefile.lean" ]]; then
@@ -509,6 +520,12 @@ EOF
   printf '%s\n' '-- regex metachar basename' > "$root/core/AprenderLeanCore/A[1].lean"
   assert_fail "invalid Lean module path segment" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   rm -f -- "$root/core/AprenderLeanCore/A[1].lean"
+
+  local nl_file
+  nl_file="$root/core/AprenderLeanCore/A"$'\n'"Evil.lean"
+  printf '%s\n' '-- newline basename' > "$nl_file"
+  assert_fail "newline in .lean path forbidden" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  rm -f -- "$nl_file"
 
   printf 'import AprenderLeanCore\napl_axioms_subset\n  AprenderLean.Core.ok\n' > "$root/core/Axioms.lean"
   assert_fail "missing apl_no_custom_axioms" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"

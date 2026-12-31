@@ -85,22 +85,43 @@ check_core_imports() {
 check_axiom_decls() {
   local pkg_name="$1" f="$2" rc=0
   awk '
-    BEGIN { blk = 0; hit = 0 }
+    BEGIN { blk = 0; in_str = 0; in_guil = 0; hit = 0; L_G = "«"; R_G = "»"; gl = length(L_G) }
     {
       line = $0; out = ""; i = 1; len = length(line)
       while (i <= len) {
+        c = substr(line, i, 1)
         c2 = substr(line, i, 2)
+        c3 = substr(line, i, 3)
         if (blk > 0) {
-          if (c2 == "/-") { blk++; i += 2 }
+          if (c3 == "/--" || c3 == "/-!") { blk++; i += 3 }
+          else if (c2 == "/-") { blk++; i += 2 }
           else if (c2 == "-/") { blk--; i += 2 }
+          else { i++ }
+        } else if (in_str) {
+          if (c == "\\") { i += 2 }
+          else if (c == "\"") { in_str = 0; out = out " "; i++ }
+          else { i++ }
+        } else if (in_guil) {
+          if (substr(line, i, gl) == R_G) { in_guil = 0; out = out " "; i += gl }
           else { i++ }
         } else {
           if (c2 == "--") { break }
+          else if (c3 == "/--" || c3 == "/-!") { blk++; out = out " "; i += 3 }
           else if (c2 == "/-") { blk++; out = out " "; i += 2 }
-          else { out = out substr(line, i, 1); i++ }
+          else if (substr(line, i, gl) == L_G) { in_guil = 1; out = out " "; i += gl }
+          else if (c == "\"") { in_str = 1; out = out " "; i++ }
+          else if (c == "\047" && (i == 1 || substr(line, i - 1, 1) !~ /[A-Za-z0-9_\047]/)) {
+            if (i + 3 <= len && substr(line, i + 1, 1) == "\\" && substr(line, i + 3, 1) == "\047") {
+              out = out " "; i += 4
+            } else if (i + 2 <= len && substr(line, i + 1, 1) != "\047" && substr(line, i + 2, 1) == "\047") {
+              out = out " "; i += 3
+            } else {
+              out = out c; i++
+            }
+          } else { out = out c; i++ }
         }
       }
-      if (out ~ /^[[:space:]]*((private|protected|local|scoped|noncomputable)[[:space:]]+)*axiom[[:space:]]+/) {
+      if (out ~ /(^|[^A-Za-z0-9_\047.])axiom([^A-Za-z0-9_\047]|$)/) {
         hit = 1
         exit
       }
@@ -323,6 +344,27 @@ EOF
   assert_fail "forbidden escape/trust token" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   printf 'axiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
   assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'private noncomputable axiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'public axiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'meta axiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf '@[simp] axiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'open Nat in axiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf '/- c -/ axiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'axiom\n  fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'axiom«fake» : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  assert_fail "forbidden axiom declaration" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'def marker : String := "/-"\naxiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
+  printf 'def «/-» : Nat := 0\naxiom fake : False\n' > "$root/core/AprenderLeanCore/Bad.lean"
+  assert_fail "forbidden axiom declaration" env LC_ALL=C bash "$0" --root "$root" --core-only --skip-readme --lake "$fake_lake_ok"
   printf 'axiom fake : False\n' > "$root/math/AprenderLeanMath/Bad.lean"
   assert_fail "forbidden axiom declaration" bash "$0" --root "$root" --math-only --skip-readme --lake "$fake_lake_ok"
   rm -f -- "$root/math/AprenderLeanMath/Bad.lean"
@@ -378,9 +420,20 @@ EOF
 
   bash "$SCRIPT_DIR/verify_contracts.sh" --self-test >/dev/null
 
-  printf '%s\n' '-- import Mathlib.Data.Real.Basic' '/- /- nested -/ import Cslib.Foo -/' '-- axiom fake : False' '/- axiom fake_blk : False -/' >> "$root/core/AprenderLeanCore/A.lean"
+  printf '%s\n' \
+    '-- import Mathlib.Data.Real.Basic' \
+    '/- /- nested -/ import Cslib.Foo -/' \
+    '-- axiom fake : False' \
+    '/- axiom fake_blk : False -/' \
+    '/- /- nested -/ axiom fake_nested : False -/' \
+    '/--/ axiom fake_doc : False -/' \
+    'example : String := "header' \
+    'axiom not_a_decl : Nat"' \
+    'example : String := "/-"' \
+    'example : Nat := let «axiom» := 0; «axiom»' >> "$root/core/AprenderLeanCore/A.lean"
   env -u MAX_CORE_MS bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
-  printf 'verify: self-test ok (29 checks passed)\n'
+  env -u MAX_CORE_MS LC_ALL=C bash "$0" --root "$root" --skip-readme --lake "$fake_lake_ok" >/dev/null
+  printf 'verify: self-test ok (40 checks passed)\n'
 }
 
 SCRIPT_DIR="$(dirname -- "${BASH_SOURCE[0]}")"

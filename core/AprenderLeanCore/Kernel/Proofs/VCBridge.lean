@@ -7,7 +7,7 @@ import AprenderLeanCore.Kernel.Proofs.SyncLattice
 
 Zero-Mathlib verification-condition (VC) bridge theorems connecting
 executable kernel checkers, symbolic interval tables, affine loops, and
-`SyncState` abstract interpretation to all declarative `Contracts.lean`
+`SyncState` abstract interpretation to declarative `Contracts.lean`
 specifications, plus `omega`-backed tactic macros `apl_kernel_sym_table`
 and `apl_kernel_vc`.
 -/
@@ -131,8 +131,8 @@ macro "apl_kernel_vc" : tactic =>
     | exact AprenderLean.Core.Kernel.vc_shared_no_oob (by decide)
     | exact AprenderLean.Core.Kernel.vc_tmem_no_oob (by decide)
     | exact AprenderLean.Core.Kernel.vc_cluster_rank_no_oob (by decide)
-    | exact AprenderLean.Core.Kernel.vc_assert_redundant_of_symRange (by decide) (by omega)
-    | exact AprenderLean.Core.Kernel.vc_assert_lt_redundant_of_symRange (by decide) (by omega)
+    | exact AprenderLean.Core.Kernel.vc_assert_redundant_of_symRange rfl (by simp only [AprenderLean.Core.Kernel.SymRange.add, AprenderLean.Core.Kernel.SymRange.sub, AprenderLean.Core.Kernel.SymRange.mul, AprenderLean.Core.Kernel.SymRange.const]; omega)
+    | exact AprenderLean.Core.Kernel.vc_assert_lt_redundant_of_symRange rfl (by simp only [AprenderLean.Core.Kernel.SymRange.add, AprenderLean.Core.Kernel.SymRange.sub, AprenderLean.Core.Kernel.SymRange.mul, AprenderLean.Core.Kernel.SymRange.const]; omega)
     | exact AprenderLean.Core.Kernel.AffineLoop.disjointWrites (by omega)
     | exact AprenderLean.Core.Kernel.SimdTailCoverage_exact (by omega)
     | exact AprenderLean.Core.Kernel.SimdAligned_mul (by omega)
@@ -168,6 +168,26 @@ example :
 
 example (L : AffineLoop) (h : 4 ≤ L.stride) :
     KernelDisjointWrites (L.spanAt 4) L.steps := by
+  apl_kernel_vc
+
+example :
+    KernelAssertRedundant
+      (SymTable.holds ⟨[(0, ⟨0, 63⟩)], []⟩)
+      ⟨.le, .add (.var 0) (.const 64), .const 128⟩ := by
+  apl_kernel_vc
+
+example :
+    KernelAssertRedundant
+      (SymTable.holds ⟨[(0, ⟨0, 63⟩)], []⟩)
+      ⟨.lt, .add (.var 0) (.const 64), .const 128⟩ := by
+  apl_kernel_vc
+
+example (n : Nat) :
+    SimdTailCoverage (AprenderLean.Core.ceilDiv n 8) 8 n := by
+  apl_kernel_vc
+
+example (k : Nat) :
+    SimdAligned (k * 16) 16 := by
   apl_kernel_vc
 
 end AprenderLean.Core.Kernel

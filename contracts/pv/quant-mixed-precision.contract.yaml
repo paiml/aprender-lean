@@ -1,0 +1,27 @@
+contract_id: PV-QUANT-001
+module: AprenderLeanCore.Quant.MixedPrecision
+obligations:
+  - id: superBlock-geometry-pos
+    lean_theorem: AprenderLean.Core.Quant.superBlock_geometry_pos
+  - id: alignToSuperBlock-ge
+    lean_theorem: AprenderLean.Core.Quant.alignToSuperBlock_ge
+  - id: alignToSuperBlock-dvd
+    lean_theorem: AprenderLean.Core.Quant.alignToSuperBlock_dvd
+  - id: clipQuant-in-range
+    lean_theorem: AprenderLean.Core.Quant.clipQuant_in_range
+  - id: clipQuant-mono
+    lean_theorem: AprenderLean.Core.Quant.clipQuant_mono
+  - id: backoffLossScale-ge-min
+    lean_theorem: AprenderLean.Core.Quant.backoffLossScale_ge_min
+  - id: backoffLossScale-le-self
+    lean_theorem: AprenderLean.Core.Quant.backoffLossScale_le_self
+  - id: growLossScale-le-max
+    lean_theorem: AprenderLean.Core.Quant.growLossScale_le_max
+  - id: growLossScale-ge-self
+    lean_theorem: AprenderLean.Core.Quant.growLossScale_ge_self
+  - id: stepLossScale-in-bounds
+    lean_theorem: AprenderLean.Core.Quant.stepLossScale_in_bounds
+  - id: dequantize-quantize-error-bound
+    lean_theorem: AprenderLean.Core.Quant.dequantize_quantize_error_bound
+  - id: packedBlockBytes-conservation
+    lean_theorem: AprenderLean.Core.Quant.packedBlockBytes_conservation

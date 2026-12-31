@@ -1,0 +1,27 @@
+contract_id: PV-TP-001
+module: AprenderLeanCore.Parallel.TensorShard
+obligations:
+  - id: tpSize-mul-shardWidth
+    lean_theorem: AprenderLean.Core.Parallel.tpSize_mul_shardWidth
+  - id: shardStart-lt-shardEnd
+    lean_theorem: AprenderLean.Core.Parallel.shardStart_lt_shardEnd
+  - id: shardEnd-le-totalDim
+    lean_theorem: AprenderLean.Core.Parallel.shardEnd_le_totalDim
+  - id: globalIdx-lt-totalDim
+    lean_theorem: AprenderLean.Core.Parallel.globalIdx_lt_totalDim
+  - id: ownerRank-lt-tpSize
+    lean_theorem: AprenderLean.Core.Parallel.ownerRank_lt_tpSize
+  - id: localOffset-lt-shardWidth
+    lean_theorem: AprenderLean.Core.Parallel.localOffset_lt_shardWidth
+  - id: ownerRank-globalIdx
+    lean_theorem: AprenderLean.Core.Parallel.ownerRank_globalIdx
+  - id: localOffset-globalIdx
+    lean_theorem: AprenderLean.Core.Parallel.localOffset_globalIdx
+  - id: globalIdx-owner-local
+    lean_theorem: AprenderLean.Core.Parallel.globalIdx_owner_local
+  - id: shards-disjoint
+    lean_theorem: AprenderLean.Core.Parallel.shards_disjoint
+  - id: ringAllReduceBytes-add-two-chunks
+    lean_theorem: AprenderLean.Core.Parallel.ringAllReduceBytes_add_two_chunks
+  - id: ringAllReduceBytes-mono
+    lean_theorem: AprenderLean.Core.Parallel.ringAllReduceBytes_mono

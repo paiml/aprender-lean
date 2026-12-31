@@ -1,0 +1,27 @@
+contract_id: PV-TRAIN-001
+module: AprenderLeanCore.Grad.GradAccum
+obligations:
+  - id: globalBatchSize-eq-localAccum-mul-dp
+    lean_theorem: AprenderLean.Core.Grad.globalBatchSize_eq_localAccum_mul_dp
+  - id: globalBatchSize-pos
+    lean_theorem: AprenderLean.Core.Grad.globalBatchSize_pos
+  - id: isOptimizerStep-iff
+    lean_theorem: AprenderLean.Core.Grad.isOptimizerStep_iff
+  - id: isOptimizerStep-mul
+    lean_theorem: AprenderLean.Core.Grad.isOptimizerStep_mul
+  - id: optimizerSteps-conservation
+    lean_theorem: AprenderLean.Core.Grad.optimizerSteps_conservation
+  - id: clipGradInt-bounds
+    lean_theorem: AprenderLean.Core.Grad.clipGradInt_bounds
+  - id: clipGradInt-idempotent
+    lean_theorem: AprenderLean.Core.Grad.clipGradInt_idempotent
+  - id: clipGradInt-mono
+    lean_theorem: AprenderLean.Core.Grad.clipGradInt_mono
+  - id: gradL1Norm-clipGradVec-le
+    lean_theorem: AprenderLean.Core.Grad.gradL1Norm_clipGradVec_le
+  - id: shardSize-covers-total
+    lean_theorem: AprenderLean.Core.Grad.shardSize_covers_total
+  - id: zeroPerRankBytes-stage-hierarchy
+    lean_theorem: AprenderLean.Core.Grad.zeroPerRankBytes_stage_hierarchy
+  - id: zeroPerRankBytes-cluster-covers
+    lean_theorem: AprenderLean.Core.Grad.zeroPerRankBytes_cluster_covers

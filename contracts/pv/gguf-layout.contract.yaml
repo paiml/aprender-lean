@@ -1,0 +1,27 @@
+contract_id: PV-GGUF-001
+module: AprenderLeanCore.Format.GgufLayout
+obligations:
+  - id: ggufPadOffset-ge
+    lean_theorem: AprenderLean.Core.Format.ggufPadOffset_ge
+  - id: ggufPadOffset-dvd
+    lean_theorem: AprenderLean.Core.Format.ggufPadOffset_dvd
+  - id: ggufPadOffset-lt-add
+    lean_theorem: AprenderLean.Core.Format.ggufPadOffset_lt_add
+  - id: ggufPadOffset-eq-self-of-dvd
+    lean_theorem: AprenderLean.Core.Format.ggufPadOffset_eq_self_of_dvd
+  - id: ggufPadOffset-idempotent
+    lean_theorem: AprenderLean.Core.Format.ggufPadOffset_idempotent
+  - id: ggufPadOffset-mono
+    lean_theorem: AprenderLean.Core.Format.ggufPadOffset_mono
+  - id: nextTensorOffset-disjoint
+    lean_theorem: AprenderLean.Core.Format.nextTensorOffset_disjoint
+  - id: nextTensorOffset-strict-mono
+    lean_theorem: AprenderLean.Core.Format.nextTensorOffset_strict_mono
+  - id: nextTensorOffset-dvd
+    lean_theorem: AprenderLean.Core.Format.nextTensorOffset_dvd
+  - id: tensorSlice-byteAddr-lt
+    lean_theorem: AprenderLean.Core.Format.tensorSlice_byteAddr_lt
+  - id: tensorSlice-subSlice-inBounds
+    lean_theorem: AprenderLean.Core.Format.tensorSlice_subSlice_inBounds
+  - id: tensorSlice-consecutive-disjoint
+    lean_theorem: AprenderLean.Core.Format.tensorSlice_consecutive_disjoint

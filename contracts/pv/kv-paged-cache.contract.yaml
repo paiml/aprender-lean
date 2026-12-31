@@ -1,0 +1,27 @@
+contract_id: PV-KV-001
+module: AprenderLeanCore.KV.PagedCache
+obligations:
+  - id: physSlot-lt-totalSlots
+    lean_theorem: AprenderLean.Core.KV.physSlot_lt_totalSlots
+  - id: physSlot-div
+    lean_theorem: AprenderLean.Core.KV.physSlot_div
+  - id: physSlot-mod
+    lean_theorem: AprenderLean.Core.KV.physSlot_mod
+  - id: physSlot-injective
+    lean_theorem: AprenderLean.Core.KV.physSlot_injective
+  - id: canEvict-iff
+    lean_theorem: AprenderLean.Core.KV.canEvict_iff
+  - id: acquireRef-blocks-evict
+    lean_theorem: AprenderLean.Core.KV.acquireRef_blocks_evict
+  - id: releaseRef-acquireRef
+    lean_theorem: AprenderLean.Core.KV.releaseRef_acquireRef
+  - id: releaseRef-le-self
+    lean_theorem: AprenderLean.Core.KV.releaseRef_le_self
+  - id: releaseRef-blocks-evict-of-gt-one
+    lean_theorem: AprenderLean.Core.KV.releaseRef_blocks_evict_of_gt_one
+  - id: kvCacheBytes-mono-blocks
+    lean_theorem: AprenderLean.Core.KV.kvCacheBytes_mono_blocks
+  - id: kvCacheBytes-mono-blockSize
+    lean_theorem: AprenderLean.Core.KV.kvCacheBytes_mono_blockSize
+  - id: kvCacheBytes-pos
+    lean_theorem: AprenderLean.Core.KV.kvCacheBytes_pos

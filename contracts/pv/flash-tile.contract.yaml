@@ -1,0 +1,27 @@
+contract_id: PV-ATTN-001
+module: AprenderLeanCore.Attn.FlashTile
+obligations:
+  - id: qTileCount-covers-seqLen
+    lean_theorem: AprenderLean.Core.Attn.qTileCount_covers_seqLen
+  - id: kvTileCount-covers-seqLen
+    lean_theorem: AprenderLean.Core.Attn.kvTileCount_covers_seqLen
+  - id: tileCount-mono-seqLen
+    lean_theorem: AprenderLean.Core.Attn.tileCount_mono_seqLen
+  - id: tile-index-bounds
+    lean_theorem: AprenderLean.Core.Attn.tile_index_bounds
+  - id: causalSkip-iff
+    lean_theorem: AprenderLean.Core.Attn.causalSkip_iff
+  - id: causalSkip-strictly-upper
+    lean_theorem: AprenderLean.Core.Attn.causalSkip_strictly_upper
+  - id: causalSkip-keeps-diagonal
+    lean_theorem: AprenderLean.Core.Attn.causalSkip_keeps_diagonal
+  - id: mergeRunningMax-ge-old
+    lean_theorem: AprenderLean.Core.Attn.mergeRunningMax_ge_old
+  - id: mergeRunningMax-ge-tile
+    lean_theorem: AprenderLean.Core.Attn.mergeRunningMax_ge_tile
+  - id: mergeRunningMax-assoc
+    lean_theorem: AprenderLean.Core.Attn.mergeRunningMax_assoc
+  - id: sramBytes-mono
+    lean_theorem: AprenderLean.Core.Attn.sramBytes_mono
+  - id: sramFits-of-le-cap
+    lean_theorem: AprenderLean.Core.Attn.sramFits_of_le_cap

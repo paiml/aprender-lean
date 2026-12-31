@@ -1,0 +1,27 @@
+contract_id: PV-TOK-001
+module: AprenderLeanCore.Token.BpeVocab
+obligations:
+  - id: vocabSize-ge-baseBytes
+    lean_theorem: AprenderLean.Core.Token.vocabSize_ge_baseBytes
+  - id: byte-merge-disjoint
+    lean_theorem: AprenderLean.Core.Token.byte_merge_disjoint
+  - id: byte-special-disjoint
+    lean_theorem: AprenderLean.Core.Token.byte_special_disjoint
+  - id: merge-special-disjoint
+    lean_theorem: AprenderLean.Core.Token.merge_special_disjoint
+  - id: validToken-iff-partition
+    lean_theorem: AprenderLean.Core.Token.validToken_iff_partition
+  - id: applyMerge-length-le
+    lean_theorem: AprenderLean.Core.Token.applyMerge_length_le
+  - id: applyMerge-length-lt-of-hasAdjacentPair
+    lean_theorem: AprenderLean.Core.Token.applyMerge_length_lt_of_hasAdjacentPair
+  - id: applyMerge-eq-self-of-not-hasAdjacentPair
+    lean_theorem: AprenderLean.Core.Token.applyMerge_eq_self_of_not_hasAdjacentPair
+  - id: applyMerge-length-lt-iff
+    lean_theorem: AprenderLean.Core.Token.applyMerge_length_lt_iff
+  - id: applyMerge-mem-or-eq
+    lean_theorem: AprenderLean.Core.Token.applyMerge_mem_or_eq
+  - id: applyMerge-preserves-valid
+    lean_theorem: AprenderLean.Core.Token.applyMerge_preserves_valid
+  - id: applyMerge-nonempty-of-nonempty
+    lean_theorem: AprenderLean.Core.Token.applyMerge_nonempty_of_nonempty

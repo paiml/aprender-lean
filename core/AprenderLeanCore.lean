@@ -30,6 +30,9 @@ import AprenderLeanCore.Kernel.Proofs.SymExec
 import AprenderLeanCore.Kernel.Proofs.LoopBounds
 import AprenderLeanCore.Kernel.Proofs.SyncLattice
 import AprenderLeanCore.Kernel.Proofs.VCBridge
+import AprenderLeanCore.Kernel.NegativeBugs.GpuSyncBugs
+import AprenderLeanCore.Kernel.NegativeBugs.CalibrationProbes
+import AprenderLeanCore.Kernel.NegativeBugs.CpuSimdQuantBugs
 import AprenderLeanCore.Optim.MuonMup
 import AprenderLeanCore.RLVR.BoundedReward
 import AprenderLeanCore.Security.ReceiptGate

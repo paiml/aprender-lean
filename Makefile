@@ -18,11 +18,13 @@ verify-readme:
 self-test:
 	bash scripts/verify.sh --self-test
 	bash scripts/verify_readme.sh --self-test
+	bash scripts/verify_contracts.sh --self-test
+	bash scripts/check_kernel_bugs.sh --self-test
 
 lint:
-	bash -n scripts/verify.sh scripts/verify_readme.sh
-	shellcheck -S error scripts/verify.sh scripts/verify_readme.sh
-	bashrs lint scripts/verify.sh scripts/verify_readme.sh
+	bash -n scripts/verify.sh scripts/verify_readme.sh scripts/verify_contracts.sh scripts/check_kernel_bugs.sh
+	shellcheck -S error scripts/verify.sh scripts/verify_readme.sh scripts/verify_contracts.sh scripts/check_kernel_bugs.sh
+	bashrs lint scripts/verify.sh scripts/verify_readme.sh scripts/check_kernel_bugs.sh
 
 comply:
 	pmat comply check
